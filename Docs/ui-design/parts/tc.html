@@ -1,0 +1,793 @@
+<section class="dm-section" id="tc">
+<style>
+  #tc .sm-lead-rule { flex: none; }
+  #tc .tab { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; font-size: 12px; color: var(--text-secondary); border-bottom: 3px solid transparent; cursor: pointer; }
+  #tc .tab.on { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--main); }
+  #tc .sm-window.main { width: 1280px; height: 672px; }
+  #tc .sm-window.notice { width: 560px; }
+  #tc .sm-window.decision { width: 660px; }
+  #tc .tc-tabs { display: inline-flex; align-self: stretch; }
+  #tc .tc-tab { font: 600 12px var(--font-reading); color: var(--text-secondary); background: none; border: 0; border-bottom: 3px solid transparent; padding: 0 16px; cursor: pointer; }
+  #tc .tc-tab.on { color: var(--text-primary); border-bottom-color: var(--main); }
+  #tc .tc-body { padding: 10px 12px 12px; flex: 1; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+  #tc .tc-controls { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); padding: 10px 12px; }
+  #tc .tc-controls .sm-combo { min-width: 0; width: 100%; }
+  #tc .tc-field { display: flex; flex-direction: column; gap: 4px; }
+  #tc .tc-field .lbl { font-size: 11.5px; color: var(--text-secondary); }
+  #tc .tc-launch { font-size: 12px; color: var(--text-secondary); padding: 2px 4px; }
+  #tc .tc-split { display: flex; gap: 8px; flex: 1; min-height: 200px; }
+  #tc .tc-chart { flex: 1.9; min-width: 0; display: flex; flex-direction: column; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); overflow: hidden; }
+  #tc .tc-chart .plot { flex: 1; min-height: 0; position: relative; }
+  #tc .tc-chart .plot svg { display: block; width: 100%; height: 100%; }
+  #tc .tc-chart .foot { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--divider); padding: 6px 8px; }
+  #tc .tc-chart .foot .hint { flex: 1; font-size: 11px; color: var(--text-tertiary); }
+  #tc .tc-points { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); overflow: hidden; }
+  #tc .tc-points .gridwrap { flex: 1; overflow: hidden; padding: 6px; }
+  #tc .tc-points .ptbtns { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--divider); }
+  #tc .tc-bottom { display: flex; flex-direction: column; gap: 8px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); padding: 10px 12px; }
+  #tc .tc-bottom .actions { display: flex; gap: 6px; }
+  #tc .tc-bottom .status { flex: 1; min-height: 74px; font: 12px var(--font-data); color: var(--text-primary); background: var(--panel-muted); border: 1px solid var(--field-border); border-radius: var(--r-control); padding: 6px 8px; white-space: pre-wrap; overflow: hidden; }
+  #tc .tc-legend { position: absolute; top: 8px; left: 8px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-control); padding: 5px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+  #tc .tc-legend i { width: 12px; height: 3px; border-radius: 1px; display: inline-block; margin-right: 6px; vertical-align: middle; }
+  #tc .tc-readout { position: absolute; background: var(--panel-muted); border: 1px solid var(--field-border); border-radius: var(--r-control); padding: 6px 8px; font: 11px var(--font-data); }
+  #tc .tc-readout b { display: block; color: var(--chart-cursor); font-weight: 700; margin-bottom: 2px; }
+  #tc .tc-readout div { display: flex; align-items: center; gap: 6px; }
+  #tc .tc-readout i { width: 9px; height: 9px; border-radius: 2px; flex: none; }
+  #tc .tc-readout em { font-style: normal; margin-left: auto; padding-left: 12px; }
+</style>
+
+<h2>TC (traction control)</h2>
+<p class="sm-lede">The TC tab builds an RPM-against-time curve from a run, then sends it to the TC logger over USB. The plot is the hero; the logger controls sit in a strip at the bottom.</p>
+
+<h3>Empty</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">No runs loaded</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool">View ▾</button>
+      <button class="sm-btn tool">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo"><span style="color:var(--text-tertiary)">No log loaded</span></span></div>
+      <button class="sm-btn tool">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%"></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%"></div>
+      <button class="sm-btn tool disabled">Make curve</button>
+    </div>
+    <div class="tc-launch">Click Load log… to open a Castle or data log.</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td style="color:var(--text-tertiary);font-style:italic">No points yet</td><td></td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
+      <div class="status">Read logger shows its TC state and settings here.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>Loaded, no curve yet</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool">View ▾</button>
+      <button class="sm-btn tool">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo">Castle · Castle 2026-11-28 run 3.csv</span></div>
+      <button class="sm-btn tool">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%"></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%"></div>
+      <button class="sm-btn tool disabled">Make curve</button>
+    </div>
+    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Right-click the chart to trim the log.</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+          <div class="tc-legend"><span><i style="background:var(--chart-series4)"></i>Run RPM</span></div>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td style="color:var(--text-tertiary);font-style:italic">No points yet</td><td></td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
+      <div class="status">Loaded Castle 2026-11-28 run 3.csv. Enter a margin and curve end, then Make curve.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>Curve made</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool">View ▾</button>
+      <button class="sm-btn tool">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo">Castle · Castle 2026-11-28 run 3.csv</span></div>
+      <button class="sm-btn tool">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%" value="3000"></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4"></div>
+      <button class="sm-btn tool">Make curve</button>
+    </div>
+    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <circle cx="60" cy="143.0" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="150" cy="124.2" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="240" cy="97.6" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="330" cy="71.0" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="420" cy="51.1" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="510" cy="35.6" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="600" cy="26.8" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="690" cy="22.3" r="3.5" fill="var(--chart-series2)"/>
+            <line x1="510" y1="11.2" x2="510" y2="155.2" stroke="var(--chart-cursor)" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+          <div class="tc-legend">
+            <span><i style="background:var(--chart-series4)"></i>Run RPM</span>
+            <span><i style="background:var(--chart-series1)"></i>Soft curve</span>
+            <span><i style="background:var(--chart-series2)"></i>Hard curve</span>
+          </div>
+          <div class="tc-readout" style="left:66%; top:56px">
+            <b>1.000 s</b>
+            <div><i style="background:var(--chart-series4)"></i><span>Run RPM</span><em>51,000</em></div>
+            <div><i style="background:var(--chart-series2)"></i><span>Hard curve</span><em>54,000</em></div>
+            <div><i style="background:var(--chart-series1)"></i><span>Soft curve</span><em>52,000</em></div>
+          </div>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td>0</td><td>5,500</td></tr>
+            <tr><td>200</td><td>14,000</td></tr>
+            <tr><td>400</td><td>26,000</td></tr>
+            <tr><td>600</td><td>38,000</td></tr>
+            <tr class="on"><td>800</td><td>47,000</td></tr>
+            <tr><td>1,000</td><td>54,000</td></tr>
+            <tr><td>1,200</td><td>58,000</td></tr>
+            <tr><td>1,400</td><td>60,000</td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
+      <div class="status">Hard curve made: 8 points. Edit the list before sending if needed.</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>Reading the logger (busy)</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool disabled">View ▾</button>
+      <button class="sm-btn tool disabled">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool disabled">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo">Castle · Castle 2026-11-28 run 3.csv</span></div>
+      <button class="sm-btn tool disabled">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%" value="3000" readonly></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4" readonly></div>
+      <button class="sm-btn tool disabled">Make curve</button>
+    </div>
+    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool disabled">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td>0</td><td>5,500</td></tr>
+            <tr><td>200</td><td>14,000</td></tr>
+            <tr><td>400</td><td>26,000</td></tr>
+            <tr><td>600</td><td>38,000</td></tr>
+            <tr><td>800</td><td>47,000</td></tr>
+            <tr><td>1,000</td><td>54,000</td></tr>
+            <tr><td>1,200</td><td>58,000</td></tr>
+            <tr><td>1,400</td><td>60,000</td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool disabled">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></div>
+      <div class="status">Looking for the Mini Logger…</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>Sending to the logger (busy)</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool disabled">View ▾</button>
+      <button class="sm-btn tool disabled">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool disabled">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo">Castle · Castle 2026-11-28 run 3.csv</span></div>
+      <button class="sm-btn tool disabled">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%" value="3000" readonly></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4" readonly></div>
+      <button class="sm-btn tool disabled">Make curve</button>
+    </div>
+    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool disabled">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td>0</td><td>5,500</td></tr>
+            <tr><td>200</td><td>14,000</td></tr>
+            <tr><td>400</td><td>26,000</td></tr>
+            <tr><td>600</td><td>38,000</td></tr>
+            <tr><td>800</td><td>47,000</td></tr>
+            <tr><td>1,000</td><td>54,000</td></tr>
+            <tr><td>1,200</td><td>58,000</td></tr>
+            <tr><td>1,400</td><td>60,000</td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool disabled">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></div>
+      <div class="status">Sending curves to logger…</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>Logger read</h3>
+<div class="dm-frame">
+<div class="sm-window main">
+  <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-toolbar">
+    <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
+    <div class="right">
+      <button class="sm-btn tool">View ▾</button>
+      <button class="sm-btn tool">Open project</button>
+      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">⚙</button>
+    </div>
+  </div>
+  <div class="tc-body">
+    <div class="tc-controls">
+      <div class="tc-field" style="width:250px"><span class="lbl">Source run</span><span class="sm-combo">Castle · Castle 2026-11-28 run 3.csv</span></div>
+      <button class="sm-btn tool">Load log…</button>
+      <div class="tc-field" style="width:150px"><span class="lbl">Curve</span><span class="sm-combo">Hard (pull)</span></div>
+      <div class="tc-field" style="width:90px"><span class="lbl">Margin</span><input class="sm-field" style="width:100%" value="3000"></div>
+      <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
+      <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4"></div>
+      <button class="sm-btn tool">Make curve</button>
+    </div>
+    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-split">
+      <div class="tc-chart">
+        <div class="plot">
+          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
+            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
+            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
+            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+          </svg>
+        </div>
+        <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
+      </div>
+      <div class="tc-points">
+        <div class="gridwrap">
+          <table class="sm-grid">
+            <tr><th>Time (ms)</th><th>RPM</th></tr>
+            <tr><td>0</td><td>5,500</td></tr>
+            <tr><td>200</td><td>14,000</td></tr>
+            <tr><td>400</td><td>26,000</td></tr>
+            <tr><td>600</td><td>38,000</td></tr>
+            <tr><td>800</td><td>47,000</td></tr>
+            <tr><td>1,000</td><td>54,000</td></tr>
+            <tr><td>1,200</td><td>58,000</td></tr>
+            <tr><td>1,400</td><td>60,000</td></tr>
+          </table>
+        </div>
+        <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool">Delete row</button></div>
+      </div>
+    </div>
+    <div class="tc-bottom">
+      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
+      <div class="status">Loaded the logger's curves: hard 24 points, soft 18 points.
+
+TC DISARMED | in 1520 us | out 0 us | rpm 0 | hard curve 24 points | soft curve 18 points
+neutral 1520 us | full 1920 us | brake 1000 us
+  neutralUs 1520  fullUs 1920  brakeUs 1000  launchPct 20  nearRpm 1500
+firmware tc_logger 2026-11-28 14:03</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<h3>View menu (opened from View ▾)</h3>
+<div class="dm-frame">
+  <div class="sm-menu" style="width:230px">
+    <div class="on">RPM: 2 pole</div>
+    <div>RPM: 4 pole (halves the value)</div>
+  </div>
+</div>
+
+<h3>Chart trim menu (right-click the chart)</h3>
+<div class="dm-frame">
+  <div class="sm-menu" style="width:240px">
+    <div>Remove data before here</div>
+    <div>Remove data after here</div>
+    <hr>
+    <div>Undo last trim <span style="float:right;color:var(--text-tertiary)">Ctrl+Z</span></div>
+    <div>Reset trim</div>
+  </div>
+</div>
+
+<h3>Dialog: could not load the log (warning)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--amber-bg);color:var(--amber);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not load the log</div><div class="sm-band-identity">This file is missing a required column: 'Power-Out'.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">It may not be a valid Castle ESC log.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: could not make the curve (warning)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--amber-bg);color:var(--amber);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not make the curve</div><div class="sm-band-identity">The curve end is beyond the selected run.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Pick a shorter curve end, then Make curve again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: fix the points list (warning)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--amber-bg);color:var(--amber);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Fix the points list</div><div class="sm-band-identity">Row 3 must contain a whole time in ms and a whole RPM.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Fix that row, then send again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: make the hard curve first (warning)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--amber-bg);color:var(--amber);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Make the hard curve first</div><div class="sm-band-identity">The soft curve is sent with it.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Make the hard curve, then send again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: logger ACTIVE (error)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--red-bg);color:var(--red);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not send the curve</div><div class="sm-band-identity">The TC logger is ACTIVE. Curve changes are refused while a pass is running.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Wait for the pass to finish, then send again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: logger not found (error)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--red-bg);color:var(--red);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not send the curve</div><div class="sm-band-identity">No Mini Logger was found. Plug it in by USB and try again.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Plug it in, then send again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: clear the logger curve (decision)</h3>
+<div class="dm-frame">
+<div class="sm-window decision">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <div><div class="sm-band-title">Clear the saved TC curves</div><div class="sm-band-identity">This removes the hard and soft curves from the logger.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack" style="gap:8px">
+    <div class="sm-banner warn" style="border-radius:4px;padding:9px 12px"><b style="font-size:13px">Clear the saved TC curves (hard and soft) from the logger?</b><span>The logger will have no curve until you send one.</span></div>
+  </div>
+  <div class="sm-footer">
+    <span class="spacer"></span>
+    <button class="sm-btn" style="min-width:120px">Keep curves</button>
+    <button class="sm-btn primary" style="min-width:120px">Clear curves</button>
+  </div>
+</div>
+</div>
+
+<h3>Dialog: clear not confirmed (error)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--red-bg);color:var(--red);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not clear the curve</div><div class="sm-band-identity">The logger did not confirm an empty curve after clearing.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Check the logger and try again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: clear not found (error)</h3>
+<div class="dm-frame">
+<div class="sm-window notice">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--red-bg);color:var(--red);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Could not clear the curve</div><div class="sm-band-identity">No Mini Logger was found. Plug it in by USB and try again.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack">
+    <div class="sm-card compact" style="font-size:13px;color:var(--text-secondary)">Plug it in, then clear again.</div>
+  </div>
+  <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+</div>
+</div>
+
+<h3>Dialog: Mini Logger USB safety (decision)</h3>
+<div class="dm-frame">
+<div class="sm-window decision">
+  <div class="sm-titlebar">DragOverlay v1.20</div>
+  <div class="sm-band">
+    <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+    <div class="sm-band-divider"></div>
+    <span class="sm-badge" style="width:28px;height:28px;background:var(--amber-bg);color:var(--amber);font-size:17px;margin-right:12px">!</span>
+    <div><div class="sm-band-title">Switch the car off and unplug the logger's receiver lead</div><div class="sm-band-identity">Connect the logger by USB only after both are off.</div></div>
+  </div>
+  <div class="sm-lead-rule"></div>
+  <div class="sm-body sm-stack" style="gap:8px">
+    <div class="sm-banner warn" style="border-radius:4px;padding:9px 12px"><b style="font-size:13px">Mini Logger USB safety</b><span>The car's BEC can back-feed the USB cable if both are connected.</span></div>
+  </div>
+  <div class="sm-footer">
+    <span class="spacer"></span>
+    <button class="sm-btn" style="min-width:120px">Cancel</button>
+    <button class="sm-btn primary" style="min-width:120px">Continue</button>
+  </div>
+</div>
+</div>
+
+<h3>Rules this screen follows</h3>
+<ul>
+  <li>The plot is the hero: the chart fills the middle and every control sits in a thin strip above or below it.</li>
+  <li>Send to logger is the one gold button. Make curve and Save project stay plain; the current build paints them accent.</li>
+  <li>Warnings use the amber notice, failures use the red notice, and the two yes-or-no questions use the decision pattern.</li>
+  <li>Curve colours: Run RPM is copper, the hard curve is teal, the soft curve is gold, and the cursor is gold.</li>
+  <li>The source run name drops the em dash for a middle dot, and the title bar reads DragOverlay v1.20.</li>
+  <li>Buttons are named by their result: Clear curves and Continue instead of Yes and OK.</li>
+</ul>
+
+</section>

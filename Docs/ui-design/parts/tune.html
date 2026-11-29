@@ -1,0 +1,405 @@
+<section class="dm-section" id="tune">
+<style>
+  #tune .sm-lead-rule { flex: none; }
+  #tune .tab { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; font-size: 12px; color: var(--text-secondary); border-bottom: 3px solid transparent; cursor: pointer; }
+  #tune .tab.on { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--main); }
+  #tune .tune-body { display:grid; grid-template-columns:1fr 520px; gap:8px; align-items:stretch; }
+  #tune .tune-left { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  #tune .tune-bar { display:flex; align-items:center; gap:12px; min-height:24px; flex:none; }
+  #tune .tune-title { font-weight:600; font-size:13px; }
+  #tune .tune-tablewrap { flex:1; min-height:0; overflow:auto; border:1px solid var(--divider); border-radius:6px; background:var(--card-background); }
+  #tune .tune-table { border-collapse:collapse; width:100%; table-layout:fixed; font:12px var(--font-reading); }
+  #tune .tune-table th, #tune .tune-table td { border-bottom:1px solid var(--divider); }
+  #tune .tune-table th:first-child, #tune .tune-table td:first-child { width:250px; }
+  #tune tr.tune-headrow { height:auto; }
+  #tune .tune-th { padding:8px 10px; text-align:left; vertical-align:top; background:var(--panel-muted); font-weight:600; color:var(--text-primary); }
+  #tune .tune-run { padding:8px 10px; vertical-align:top; background:var(--panel-muted); }
+  #tune .tune-run-top { display:flex; align-items:center; gap:6px; }
+  #tune .tune-run-title { font-weight:600; font-size:12px; }
+  #tune .tune-run-files { font-family:var(--font-data); font-size:11px; color:var(--text-secondary); line-height:1.45; margin:4px 0 7px; }
+  #tune .tune-attach { margin-top:1px; }
+  #tune .tune-setting { padding:0 10px; height:25px; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #tune .tune-value { padding:2px 10px; min-height:25px; font-family:var(--font-data); color:var(--text-primary); overflow-wrap:anywhere; }
+  #tune .tune-value.tune-chg { color:var(--amber-text); font-weight:600; }
+  #tune tr.tune-diff { background:var(--amber-bg); }
+  #tune tr.tune-diff .tune-setting { color:var(--amber-text); }
+  #tune tr.tune-group td { padding:4px 10px; background:var(--panel-muted); color:var(--text-primary); font-weight:600; }
+  #tune .tune-field { display:inline-block; min-width:52px; padding:0 6px; border:1px solid var(--field-border); border-radius:4px; background:var(--card-background); font-family:var(--font-data); font-size:12px; color:var(--text-primary); line-height:1.7; }
+  #tune .tune-field.tune-chg { color:var(--amber-text); font-weight:600; }
+  #tune .tune-emptystate { padding:22px 20px; color:var(--text-secondary); display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
+  #tune .tune-emptystate p { margin:0; max-width:520px; }
+  #tune .tune-curves { display:flex; flex-direction:column; gap:8px; min-width:0; }
+  #tune .tune-curve { display:flex; flex-direction:column; flex:1; min-height:0; }
+  #tune .tune-curve-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+  #tune .tune-curve-head .sm-heading { margin-bottom:4px; }
+  #tune .tune-chart { flex:1; min-height:0; }
+  #tune .tune-chart svg { width:100%; height:100%; display:block; }
+  #tune .tune-chart-empty { display:flex; align-items:center; justify-content:center; background:var(--chart-background); border:1px solid var(--chart-grid); border-radius:4px; color:var(--chart-text); font-size:12px; }
+</style>
+
+<h2>Tune</h2>
+<p class="sm-lede">The Tune page compares every loaded run's Castle ESC tune side by side: one settings column per run, rows that differ highlighted, and the throttle and boost curves overlaid on one chart each.</p>
+
+<h3>Empty</h3>
+<div class="dm-frame">
+  <div class="sm-window" style="width:1280px;height:672px">
+    <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+    <div class="sm-band">
+      <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+      <div class="sm-band-divider"></div>
+      <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">No runs loaded</div></div>
+    </div>
+    <div class="sm-lead-rule"></div>
+    <div class="sm-toolbar">
+      <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
+      <div class="right">
+        <button class="sm-btn tool">Open project</button>
+        <button class="sm-btn tool primary disabled">Save project</button>
+        <button class="sm-btn tool" title="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="sm-body dense tune-body">
+      <div class="tune-left">
+        <div class="tune-bar">
+          <span class="tune-title">Tune comparison</span>
+          <span class="sm-check"><i></i>Show only differences</span>
+        </div>
+        <div class="tune-tablewrap">
+          <div class="tune-emptystate">
+            <p>Load a Castle log on the Logs tab, then attach its Castle Link .dat tune to compare it here.</p>
+            <button class="sm-btn">Preview a tune without a log…</button>
+          </div>
+        </div>
+      </div>
+      <div class="tune-curves">
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Throttle curve</p></div>
+          <div class="tune-chart tune-chart-empty">No throttle curve</div>
+        </div>
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Boost by throttle</p></div>
+          <div class="sm-hint">Faded = boost off in that tune.</div>
+          <div class="tune-chart tune-chart-empty">No boost curve</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Three runs compared</h3>
+<div class="dm-frame">
+  <div class="sm-window" style="width:1280px;height:672px">
+    <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+    <div class="sm-band">
+      <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+      <div class="sm-band-divider"></div>
+      <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+    </div>
+    <div class="sm-lead-rule"></div>
+    <div class="sm-toolbar">
+      <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
+      <div class="right">
+        <button class="sm-btn tool">Open project</button>
+        <button class="sm-btn tool primary">Save project</button>
+        <button class="sm-btn tool" title="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="sm-body dense tune-body">
+      <div class="tune-left">
+        <div class="tune-bar">
+          <span class="tune-title">Tune comparison</span>
+          <span class="sm-pill warn">8 settings differ</span>
+          <span class="sm-check"><i></i>Show only differences</span>
+        </div>
+        <div class="tune-tablewrap">
+          <table class="tune-table">
+            <tr class="tune-headrow">
+              <th class="tune-th">Setting</th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2"/></svg>
+                  <span class="tune-run-title">Run 1</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 1.csv<br>yeti tune.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="7 5"/></svg>
+                  <span class="tune-run-title">Run 2</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 2.csv<br>boost by throttle.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
+                  <span class="tune-run-title">Run 3</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 3.csv<br>boost by rpm.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+            </tr>
+            <tr class="tune-group"><td colspan="4">▾ Radio throttle speed (typed in, saved with the project)</td></tr>
+            <tr><td class="tune-setting">Radio mode</td><td class="tune-value"><span class="tune-field">Mode 3</span></td><td class="tune-value"><span class="tune-field">Mode 3</span></td><td class="tune-value"><span class="tune-field">Mode 3</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 1 position</td><td class="tune-value"><span class="tune-field">30%</span></td><td class="tune-value"><span class="tune-field">30%</span></td><td class="tune-value"><span class="tune-field tune-chg">25%</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 1 speed</td><td class="tune-value"><span class="tune-field">60%</span></td><td class="tune-value"><span class="tune-field tune-chg">50%</span></td><td class="tune-value"><span class="tune-field tune-chg">50%</span></td></tr>
+            <tr><td class="tune-setting">Point 2 position</td><td class="tune-value"><span class="tune-field">70%</span></td><td class="tune-value"><span class="tune-field">70%</span></td><td class="tune-value"><span class="tune-field">70%</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 2 speed</td><td class="tune-value"><span class="tune-field">80%</span></td><td class="tune-value"><span class="tune-field">80%</span></td><td class="tune-value"><span class="tune-field tune-chg">90%</span></td></tr>
+            <tr><td class="tune-setting">Point 3 speed</td><td class="tune-value"><span class="tune-field">100%</span></td><td class="tune-value"><span class="tune-field">100%</span></td><td class="tune-value"><span class="tune-field">100%</span></td></tr>
+            <tr class="tune-group"><td colspan="4">▾ Boost</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost on</td><td class="tune-value">NO</td><td class="tune-value tune-chg">YES</td><td class="tune-value tune-chg">YES</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost mode</td><td class="tune-value">RPM Based Boost</td><td class="tune-value tune-chg">Throttle Percentage Based Boost</td><td class="tune-value">RPM Based Boost</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost timing</td><td class="tune-value">0 deg</td><td class="tune-value tune-chg">10 deg</td><td class="tune-value tune-chg">10 deg</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost end RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value tune-chg">25000 RPM</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost end throttle</td><td class="tune-value">20%</td><td class="tune-value tune-chg">100%</td><td class="tune-value">20%</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="tune-curves">
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Throttle curve</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Throttle curve for three runs">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2"/>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="7 5"/>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+              <text x="620" y="206" text-anchor="end" font-size="11" fill="var(--chart-text)">same in all 3 tunes</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Boost by throttle</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="sm-hint">Faded = boost off in that tune.</div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Boost by throttle curve for three runs">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 510,214 521.6,195 539,128.5 556.4,77.2 568,58.2 585.4,37.3 597,29.7 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" opacity="0.32"/>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 510,214 521.6,195 539,128.5 556.4,77.2 568,58.2 585.4,37.3 597,29.7 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" stroke-dasharray="7 5"/>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 539,214 568,214 579.6,166.5 591.2,100 602.8,58.2 614.4,35.4 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Enlarged curve preview</h3>
+<div class="dm-frame">
+  <div class="sm-window" style="width:900px;height:620px">
+    <div class="sm-titlebar">Throttle curve</div>
+    <div class="sm-body" style="padding:12px; display:flex; flex-direction:column">
+      <div class="tune-chart">
+        <svg viewBox="0 0 640 400" preserveAspectRatio="none" role="img" aria-label="Throttle curve enlarged">
+          <line x1="198" y1="30" x2="198" y2="356" stroke="var(--chart-grid)"/>
+          <line x1="340" y1="30" x2="340" y2="356" stroke="var(--chart-grid)"/>
+          <line x1="482" y1="30" x2="482" y2="356" stroke="var(--chart-grid)"/>
+          <line x1="624" y1="30" x2="624" y2="356" stroke="var(--chart-grid)"/>
+          <line x1="56" y1="274.5" x2="624" y2="274.5" stroke="var(--chart-grid)"/>
+          <line x1="56" y1="193" x2="624" y2="193" stroke="var(--chart-grid)"/>
+          <line x1="56" y1="111.5" x2="624" y2="111.5" stroke="var(--chart-grid)"/>
+          <line x1="56" y1="30" x2="624" y2="30" stroke="var(--chart-grid)"/>
+          <line x1="56" y1="356" x2="624" y2="356" stroke="var(--chart-axis)"/>
+          <line x1="56" y1="30" x2="56" y2="356" stroke="var(--chart-axis)"/>
+          <text x="56" y="372" text-anchor="middle" font-size="11" fill="var(--chart-text)">0</text>
+          <text x="198" y="372" text-anchor="middle" font-size="11" fill="var(--chart-text)">25</text>
+          <text x="340" y="372" text-anchor="middle" font-size="11" fill="var(--chart-text)">50</text>
+          <text x="482" y="372" text-anchor="middle" font-size="11" fill="var(--chart-text)">75</text>
+          <text x="624" y="372" text-anchor="middle" font-size="11" fill="var(--chart-text)">100</text>
+          <text x="50" y="360" text-anchor="end" font-size="11" fill="var(--chart-text)">0</text>
+          <text x="50" y="278.5" text-anchor="end" font-size="11" fill="var(--chart-text)">25</text>
+          <text x="50" y="197" text-anchor="end" font-size="11" fill="var(--chart-text)">50</text>
+          <text x="50" y="115.5" text-anchor="end" font-size="11" fill="var(--chart-text)">75</text>
+          <text x="50" y="34" text-anchor="end" font-size="11" fill="var(--chart-text)">100</text>
+          <polyline points="56,356 112.8,349.5 169.6,329.9 226.4,297.3 283.2,251.7 340,193 396.8,140.8 453.6,98.5 510.4,65.9 567.2,43 624,30" fill="none" stroke="var(--chart-series1)" stroke-width="2"/>
+          <polyline points="56,356 112.8,349.5 169.6,329.9 226.4,297.3 283.2,251.7 340,193 396.8,140.8 453.6,98.5 510.4,65.9 567.2,43 624,30" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="7 5"/>
+          <polyline points="56,356 112.8,349.5 169.6,329.9 226.4,297.3 283.2,251.7 340,193 396.8,140.8 453.6,98.5 510.4,65.9 567.2,43 624,30" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+          <text x="618" y="350" text-anchor="end" font-size="12" fill="var(--chart-text)">same in all 3 tunes</text>
+          <text x="340" y="394" text-anchor="middle" font-size="12" fill="var(--chart-text)">Input %</text>
+          <text x="16" y="193" text-anchor="middle" font-size="12" fill="var(--chart-text)" transform="rotate(-90 16 193)">Output %</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>One run missing its tune</h3>
+<div class="dm-frame">
+  <div class="sm-window" style="width:1280px;height:672px">
+    <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+    <div class="sm-band">
+      <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+      <div class="sm-band-divider"></div>
+      <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+    </div>
+    <div class="sm-lead-rule"></div>
+    <div class="sm-toolbar">
+      <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
+      <div class="right">
+        <button class="sm-btn tool">Open project</button>
+        <button class="sm-btn tool primary">Save project</button>
+        <button class="sm-btn tool" title="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="sm-body dense tune-body">
+      <div class="tune-left">
+        <div class="tune-bar">
+          <span class="tune-title">Tune comparison</span>
+          <span class="sm-pill warn">3 settings differ</span>
+          <span class="sm-check"><i></i>Show only differences</span>
+        </div>
+        <div class="tune-tablewrap">
+          <table class="tune-table">
+            <tr class="tune-headrow">
+              <th class="tune-th">Setting</th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2"/></svg>
+                  <span class="tune-run-title">Run 1</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 1.csv<br>yeti tune.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="7 5"/></svg>
+                  <span class="tune-run-title">Run 2</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 2.csv<br>no tune file</div>
+                <button class="sm-btn small tune-attach">Attach tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
+                  <span class="tune-run-title">Run 3</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 3.csv<br>boost by rpm.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+            </tr>
+            <tr class="tune-group"><td colspan="4">▾ Radio throttle speed (typed in, saved with the project)</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Radio mode</td><td class="tune-value"><span class="tune-field">Mode 3</span></td><td class="tune-value"><span class="tune-field tune-chg">Mode 1</span></td><td class="tune-value"><span class="tune-field">Mode 3</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 1 speed</td><td class="tune-value"><span class="tune-field">60%</span></td><td class="tune-value"><span class="tune-field tune-chg">0%</span></td><td class="tune-value"><span class="tune-field tune-chg">50%</span></td></tr>
+            <tr class="tune-group"><td colspan="4">▾ Boost</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost on</td><td class="tune-value">NO</td><td class="tune-value"></td><td class="tune-value tune-chg">YES</td></tr>
+            <tr><td class="tune-setting">Boost mode</td><td class="tune-value">RPM Based Boost</td><td class="tune-value"></td><td class="tune-value">RPM Based Boost</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="tune-curves">
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Throttle curve</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Throttle curve for runs 1 and 3">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2"/>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+              <text x="620" y="206" text-anchor="end" font-size="11" fill="var(--chart-text)">same in both tunes</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Boost by throttle</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="sm-hint">Faded = boost off in that tune.</div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Boost by throttle curve for runs 1 and 3">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 510,214 521.6,195 539,128.5 556.4,77.2 568,58.2 585.4,37.3 597,29.7 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" opacity="0.32"/>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 539,214 568,214 579.6,166.5 591.2,100 602.8,58.2 614.4,35.4 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Rules this screen follows</h3>
+<ul>
+  <li>Header band, badge, gold buttons and card layout come from the Stew Mac design system.</li>
+  <li>Run 1 is solid, Run 2 dashed, Run 3 dotted, in every curve and in each column header.</li>
+  <li>The throttle curve is gold and the boost curve is teal, from the chart series colours.</li>
+  <li>A row where runs differ is amber, and the value that changed from Run 1 is amber and bold.</li>
+  <li>A run with no tune shows an empty value column and an Attach tune button, never a dash placeholder.</li>
+  <li>A faded boost curve means boost is off in that tune.</li>
+  <li>The table scrolls; only the Radio and Boost groups are drawn here to show the pattern.</li>
+</ul>
+</section>

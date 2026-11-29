@@ -1,0 +1,185 @@
+/* Stew Mac components for HTML pages and mock-ups.
+   Load after stewmac.css, which holds the colours for light and dark mode.
+   Every colour is pulled from a variable,
+   so the same page works in both modes. */
+
+:root {
+  --r-card: 6px;
+  --r-control: 4px;
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, .06);
+  --shadow-menu: 0 2px 12px rgba(0, 0, 0, .12);
+}
+
+/* ---------- Page ---------- */
+body.sm-page {
+  margin: 0;
+  background: var(--page-background);
+  color: var(--text-primary);
+  font: 14px/1.5 var(--font-reading);
+}
+.sm-main { max-width: 1180px; margin: 0 auto; padding: 28px 16px 64px; }
+.sm-main h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; }
+.sm-main h2 { font-size: 18px; font-weight: 600; margin: 44px 0 6px; padding-bottom: 5px; border-bottom: 2px solid var(--main); }
+.sm-main h3 { font-size: 14px; font-weight: 600; margin: 22px 0 8px; }
+.sm-lede { color: var(--text-secondary); margin: 0 0 8px; max-width: 760px; }
+.sm-note { font-size: 13px; color: var(--text-secondary); max-width: 760px; }
+.sm-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.sm-stack { display: flex; flex-direction: column; gap: 12px; }
+
+/* ---------- Swatches ---------- */
+.sm-swatch { width: 148px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); overflow: hidden; }
+.sm-swatch i { display: block; height: 56px; }
+.sm-swatch b { display: block; font-size: 12.5px; padding: 7px 10px 0; }
+.sm-swatch span { display: block; font: 12px var(--font-data); color: var(--text-secondary); padding: 0 10px; }
+.sm-swatch em { display: block; font-style: normal; font-size: 11.5px; color: var(--text-tertiary); padding: 2px 10px 9px; }
+
+/* ---------- Window mock ---------- */
+.sm-window {
+  background: var(--page-background);
+  border: 1px solid var(--field-border);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .35);
+  font: 12px var(--font-reading);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+}
+.sm-titlebar { background: var(--panel-muted); padding: 7px 12px; font-size: 12px; color: var(--text-secondary); display: flex; justify-content: space-between; }
+.sm-titlebar::after { content: "\2013\00a0\00a0\25A1\00a0\00a0\2715"; letter-spacing: 4px; color: var(--text-tertiary); }
+
+/* Header band */
+.sm-band { background: var(--card-background); padding: 15px 20px 13px; display: flex; align-items: center; }
+.sm-band img { height: 48px; margin: -6px 16px -6px 0; }
+.sm-band-divider { width: 1px; align-self: stretch; background: var(--divider); margin: 1px 16px 1px 0; }
+.sm-band-title { font: 400 22px var(--font-heading); letter-spacing: .5px; }
+.sm-band-identity { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; }
+.sm-band-right { margin-left: auto; padding-left: 16px; }
+.sm-lead-rule { height: 5px; background: linear-gradient(to bottom, var(--pinstripe) 0 40%, var(--card-background) 40% 60%, var(--trim) 60% 100%); }
+.sm-lead-rule.done { background: linear-gradient(to bottom, var(--pinstripe) 0 40%, var(--card-background) 40% 60%, var(--green) 60% 100%); }
+
+.sm-body { padding: 18px 24px 14px; flex: 1; }
+.sm-body.dense { padding: 12px 12px 10px; }
+.sm-footer { background: var(--card-background); border-top: 1px solid var(--divider); padding: 12px 24px; display: flex; align-items: center; gap: 10px; }
+.sm-footer .spacer { flex: 1; color: var(--text-secondary); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Toolbar and status strip */
+.sm-toolbar { background: var(--card-background); border-bottom: 1px solid var(--divider); padding: 9px 16px; display: flex; align-items: center; gap: 6px; }
+.sm-toolbar .sep { width: 1px; height: 22px; background: var(--divider); margin: 0 6px; }
+.sm-toolbar .right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.sm-status { background: var(--card-background); border-top: 1px solid var(--divider); padding: 6px 16px; display: flex; align-items: center; gap: 18px; font-size: 11.5px; color: var(--text-secondary); }
+.sm-status b { color: var(--text-primary); font-weight: 600; }
+.sm-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: -10px; }
+.sm-status .right { margin-left: auto; }
+
+/* ---------- Buttons ---------- */
+.sm-btn {
+  font: 12px var(--font-reading); color: var(--text-primary);
+  height: 32px; min-width: 100px; padding: 0 12px;
+  background: var(--card-background); border: 1px solid var(--field-border); border-radius: var(--r-control);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+}
+.sm-btn:hover, .sm-btn.hover { background: var(--main-tint); border-color: var(--accent); }
+.sm-btn:focus-visible, .sm-btn.focus { outline: none; border: 2px solid var(--main); }
+.sm-btn.primary { background: var(--main); border-color: var(--main-strong); color: var(--on-main); font-weight: 600; min-width: 118px; }
+.sm-btn.primary:hover, .sm-btn.primary.hover { background: var(--main-strong); }
+.sm-btn.primary:focus-visible, .sm-btn.primary.focus { border: 2px solid var(--ink); }
+.sm-btn:disabled, .sm-btn.disabled { background: var(--page-background); border-color: var(--divider); color: var(--text-disabled); cursor: default; }
+.sm-btn.tool { height: 30px; min-width: 0; padding: 0 10px; }
+.sm-btn.tool.primary { min-width: 96px; padding: 0 12px; }
+.sm-btn.small { height: 28px; min-width: 0; padding: 0 10px; }
+.sm-link { font: 600 11.5px var(--font-reading); color: var(--main-strong); background: none; border: 0; cursor: pointer; padding: 0; }
+.sm-link:hover { text-decoration: underline; }
+
+/* ---------- Cards ---------- */
+.sm-card { background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); padding: 20px; box-shadow: var(--shadow-card); }
+.sm-card.compact { padding: 12px 16px; }
+.sm-panel { background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); padding: 10px; }
+.sm-heading { font: 400 15px var(--font-heading); color: var(--text-secondary); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 6px; }
+.sm-hint { font-size: 11.5px; color: var(--text-tertiary); }
+.sm-mono { font-family: var(--font-data); }
+
+/* ---------- Verdicts ---------- */
+.sm-banner { border: 1px solid var(--red-line); background: var(--red-bg); color: var(--red-text); border-radius: var(--r-card); padding: 14px 16px; }
+.sm-banner b { display: block; font-size: 15px; font-weight: 700; }
+.sm-banner span { font-size: 12px; }
+.sm-banner.pass { border-color: var(--green-line); background: var(--green-bg); color: var(--green-text); }
+.sm-banner.warn { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber-text); }
+.sm-banner.press { border-width: 2px; cursor: pointer; }
+.sm-banner.press:hover { border-color: var(--red); }
+.sm-banner.press.pass:hover { border-color: var(--green); }
+.sm-pill { display: inline-block; border-radius: 12px; padding: 4px 14px; font-size: 12px; font-weight: 600; background: var(--red-bg); color: var(--red-text); }
+.sm-pill.pass { background: var(--green-bg); color: var(--green-text); }
+.sm-pill.warn { background: var(--amber-bg); color: var(--amber-text); }
+.sm-pill.flat { background: var(--page-background); color: var(--text-secondary); }
+.sm-badge { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; color: var(--on-strong); font-weight: 700; font-size: 13px; background: var(--red); }
+.sm-badge.pass { background: var(--green); }
+.sm-badge.warn { background: var(--amber-text); }
+.sm-legend { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+.sm-legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+/* ---------- Fields ---------- */
+.sm-field { font: 12px var(--font-reading); color: var(--text-primary); height: 30px; padding: 0 8px; border: 1px solid var(--field-border); border-radius: var(--r-control); background: var(--card-background); box-sizing: border-box; }
+.sm-field::placeholder { color: var(--text-tertiary); }
+.sm-field:focus, .sm-field.focus { outline: none; border-color: var(--main); }
+.sm-field[readonly] { background: var(--panel-muted); }
+.sm-label { font-size: 12px; }
+.sm-check { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+.sm-check i { width: 15px; height: 15px; box-sizing: border-box; border: 1px solid var(--field-border); border-radius: 3px; background: var(--card-background); display: inline-flex; align-items: center; justify-content: center; }
+.sm-check.on i { background: var(--main); border-color: var(--main-strong); }
+.sm-check.on i::after { content: ""; width: 8px; height: 4px; border-left: 2px solid var(--on-main); border-bottom: 2px solid var(--on-main); transform: rotate(-45deg) translateY(-1px); }
+.sm-radio { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; }
+.sm-radio i { width: 15px; height: 15px; box-sizing: border-box; border: 1px solid var(--field-border); border-radius: 50%; background: var(--card-background); }
+.sm-radio.on i { border: 4.5px solid var(--main); }
+.sm-segment { display: inline-flex; }
+.sm-segment span { height: 26px; padding: 0 10px; display: inline-flex; align-items: center; font-size: 11.5px; color: var(--text-secondary); border: 1px solid var(--field-border); background: var(--card-background); box-sizing: border-box; }
+.sm-segment span:first-child { border-radius: 4px 0 0 4px; }
+.sm-segment span:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.sm-segment span.on { background: var(--main); border-color: var(--main-strong); color: var(--on-main); font-weight: 600; }
+.sm-switch { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; }
+.sm-switch i { width: 36px; height: 18px; border-radius: 9px; background: var(--field-border); position: relative; }
+.sm-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--card-background); }
+.sm-switch.on i { background: var(--main); }
+.sm-switch.on i::after { left: 20px; }
+.sm-combo { height: 32px; min-width: 190px; padding: 0 10px; border: 1px solid var(--field-border); border-radius: var(--r-control); background: var(--card-background); display: inline-flex; align-items: center; justify-content: space-between; font-size: 12px; box-sizing: border-box; }
+.sm-combo::after { content: ""; width: 6px; height: 6px; border-right: 1.5px solid var(--text-secondary); border-bottom: 1.5px solid var(--text-secondary); transform: rotate(45deg) translateY(-2px); }
+
+/* ---------- Lists, grid, menu ---------- */
+.sm-list { font: 12px var(--font-data); }
+.sm-list div { padding: 4px 8px; border-radius: 3px; }
+.sm-list div:hover { background: var(--panel-muted); }
+.sm-list div.on { background: var(--main-tint); font-weight: 600; }
+.sm-grid { width: 100%; border-collapse: collapse; font: 12px var(--font-data); }
+.sm-grid th { font: 600 11px var(--font-reading); color: var(--text-secondary); background: var(--panel-muted); text-align: left; padding: 6px 10px; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.sm-grid td { padding: 4px 10px; border-right: 1px solid var(--divider); border-bottom: 1px solid var(--divider); white-space: nowrap; }
+.sm-grid tr:nth-child(even) td { background: var(--panel-muted); }
+.sm-grid tr.on td { background: var(--main-tint); }
+.sm-menu { width: 190px; background: var(--card-background); border: 1px solid var(--field-border); border-radius: 6px; padding: 4px; box-shadow: var(--shadow-menu); font-size: 12px; }
+.sm-menu div { padding: 6px 10px; border-radius: 4px; }
+.sm-menu div.on { background: var(--main-tint); }
+.sm-menu div.off { color: var(--text-disabled); }
+.sm-menu hr { border: 0; border-top: 1px solid var(--divider); margin: 4px 8px; }
+
+/* ---------- Saved card ---------- */
+.sm-saved { display: inline-flex; align-items: center; background: var(--main-tint); border: 1px solid var(--accent); border-radius: 6px; padding: 7px 8px 7px 12px; gap: 6px; }
+.sm-saved .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--main); margin-right: 4px; display: inline-flex; align-items: center; justify-content: center; }
+.sm-saved .tick::after { content: ""; width: 9px; height: 5px; border-left: 2px solid var(--on-main); border-bottom: 2px solid var(--on-main); transform: rotate(-45deg) translateY(-1px); }
+.sm-saved .what { margin-right: 8px; }
+.sm-saved .what b { display: block; font-size: 11px; font-weight: 600; color: var(--main-deep); }
+.sm-saved .what span { display: block; font-size: 12.5px; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sm-saved .x { color: var(--text-secondary); font-size: 11.5px; padding: 0 4px 0 6px; }
+
+/* ---------- Progress ---------- */
+.sm-progress { height: 5px; background: var(--divider); }
+.sm-progress i { display: block; height: 5px; background: var(--main); }
+
+/* ---------- Tables on a page ---------- */
+.sm-table { border-collapse: collapse; width: 100%; font-size: 13.5px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); }
+.sm-table th, .sm-table td { border-top: 1px solid var(--divider); padding: 7px 10px; text-align: left; vertical-align: top; }
+.sm-table th { border-top: 0; color: var(--text-secondary); font-weight: 600; font-size: 12.5px; }
+.sm-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+@media print {
+  .sm-window, .sm-card, figure, table { break-inside: avoid; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
