@@ -1,172 +1,180 @@
 using CastleOverlayV2.Models;
-using System.Drawing.Drawing2D;
+using CastleOverlayV2.Services;
+using ScottPlot.WPF;
+using StewMac.Theme;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace CastleOverlayV2.Controls
 {
-    public sealed class TuneCurvePreview : Control
+    /// <summary>
+    /// One tune curve chart: the curve of every run's tune on one chart, in the theme's chart style.
+    /// Run 1 is solid, run 2 dashed, run 3 dotted. Enlarge (or a click on the chart) opens it in its own window.
+    /// </summary>
+    public sealed class TuneCurvePreview : Border
     {
-        // One curve per run (index 0..2 = run 1..3, drawn solid / dashed / dotted).
-        // A null entry means that run has no curve; Disabled draws it faded.
+        private readonly bool _interactive;
+        private readonly int _seriesIndex;
+        private readonly WpfPlot _plot = new();
+        private readonly TextBlock _title;
+        private readonly TextBlock _hint;
+        private readonly Button? _enlarge;
+
+        // One curve per run (index 0..2 = run 1..3). A null entry means that run has no curve; Disabled draws it faded.
         private readonly List<(IReadOnlyList<TuneCurvePoint>? Points, bool Disabled)> _curves = new();
-        private string _title = "";
+        private string _titleText = "";
+        private string _hintText = "";
         private string _emptyText = "No curve";
-        private bool _disabledOverlay;
 
         private bool HasCurve => _curves.Any(c => c.Points is { Count: >= 2 });
-        private readonly bool _interactive;
 
-        private static readonly Color PanelBack = Color.FromArgb(0x18, 0x1D, 0x25);
-        private static readonly Color Grid = Color.FromArgb(0x2A, 0x31, 0x3C);
-        private static readonly Color Axis = Color.FromArgb(0x55, 0x60, 0x70);
-        private static readonly Color TextMuted = Color.FromArgb(0x9A, 0xA4, 0xB2);
-        private static readonly Color AxisNumber = Color.FromArgb(0xCE, 0xD5, 0xE0);
-        private static readonly Color Curve = Color.FromArgb(0x4C, 0xA3, 0xFF);
+        /// <param name="seriesIndex">Theme chart series colour: 1 is gold (throttle), 2 is teal (boost).</param>
+        public TuneCurvePreview(int seriesIndex = 1) : this(interactive: true, seriesIndex) { }
 
-        public TuneCurvePreview()
-            : this(interactive: true)
-        {
-        }
-
-        private TuneCurvePreview(bool interactive)
+        private TuneCurvePreview(bool interactive, int seriesIndex)
         {
             _interactive = interactive;
-            DoubleBuffered = true;
-            Height = 118;
-            MinimumSize = new Size(180, 100);
-            BackColor = PanelBack;
-            ForeColor = Color.FromArgb(0xE6, 0xE9, 0xEF);
-            Margin = new Padding(0, 6, 0, 10);
+            _seriesIndex = seriesIndex;
+            SetResourceReference(StyleProperty, interactive ? "CardCompact" : "DoChartCard");
+            if (!interactive) Padding = new Thickness(0);
+
+            var grid = new Grid();
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+            _title = UiKit.Text("", "SectionHeadingText", wrap: false);
+            _title.VerticalAlignment = VerticalAlignment.Center;
+            _title.TextTrimming = TextTrimming.None;
+            if (interactive)
+            {
+                var header = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 0, 0, 4) };
+                _enlarge = UiKit.Button("⤢ Enlarge", "LinkButton");
+                _enlarge.Click += (_, _) => OpenPopout();
+                DockPanel.SetDock(_enlarge, Dock.Right);
+                header.Children.Add(_enlarge);
+                header.Children.Add(_title);
+                grid.Children.Add(header);
+            }
+
+            _hint = UiKit.Text("", "HintText");
+            _hint.Margin = new Thickness(0, 0, 0, 4);
+            _hint.Visibility = Visibility.Collapsed;
+            Grid.SetRow(_hint, 1);
+            if (interactive) grid.Children.Add(_hint);
+
+            _plot.IsTabStop = false;
+            Grid.SetRow(_plot, 2);
+            grid.Children.Add(_plot);
+            Child = grid;
+
+            _plot.UserInputProcessor.Disable();
+            try { _plot.Menu?.Clear(); } catch { }
+            if (interactive)
+                _plot.MouseLeftButtonUp += (_, _) => { if (HasCurve) OpenPopout(); };
+
+            Loaded += (_, _) => { ThemeService.Changed += OnThemeChanged; Redraw(); };
+            Unloaded += (_, _) => ThemeService.Changed -= OnThemeChanged;
+            Redraw();
         }
 
-        public void SetCurve(string title, IReadOnlyList<TuneCurvePoint> points, string emptyText, bool disabledOverlay = false)
-        {
+        private void OnThemeChanged(bool dark) => Redraw();
+
+        public void SetCurve(string title, IReadOnlyList<TuneCurvePoint> points, string emptyText) =>
             SetCurves(title, new[] { ((IReadOnlyList<TuneCurvePoint>?)points.ToList(), false) }, emptyText);
-            _disabledOverlay = disabledOverlay;
-        }
 
         /// <summary>Overlay one curve per run, in run order.</summary>
         public void SetCurves(
             string title,
             IReadOnlyList<(IReadOnlyList<TuneCurvePoint>? Points, bool Disabled)> curvesByRun,
-            string emptyText)
+            string emptyText,
+            string hint = "")
         {
-            _title = title;
+            _titleText = title;
+            _hintText = hint;
             _emptyText = emptyText;
-            _disabledOverlay = false;
             _curves.Clear();
             _curves.AddRange(curvesByRun);
-            Cursor = _interactive && HasCurve ? Cursors.Hand : Cursors.Default;
-            Invalidate();
+            _title.Text = title;
+            _hint.Text = hint;
+            _hint.Visibility = hint.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            if (_enlarge != null)
+            {
+                _enlarge.IsEnabled = HasCurve;
+                ToolTipService.SetShowOnDisabled(_enlarge, true);
+                _enlarge.ToolTip = HasCurve ? "Open this chart in its own window" : "There is no curve to enlarge";
+                UiKit.Name(_enlarge, "Enlarge " + title);
+            }
+            UiKit.Name(_plot, title);
+            _plot.Cursor = _interactive && HasCurve ? Cursors.Hand : Cursors.Arrow;
+            Redraw();
         }
 
-        protected override void OnMouseClick(MouseEventArgs e)
-        {
-            base.OnMouseClick(e);
-            if (_interactive && e.Button == MouseButtons.Left && HasCurve)
-                OpenPopout();
-        }
+        private void OpenPopout() => BuildPopout().ShowDialog();
 
-        private void OpenPopout()
+        /// <summary>The enlarged chart in its own window, not yet shown. The preview draws it too.</summary>
+        internal Window BuildPopout()
         {
-            var enlarged = new TuneCurvePreview(interactive: false)
-            {
-                Dock = DockStyle.Fill,
-                Font = new Font(Font.FontFamily, 11f)
-            };
-            enlarged.SetCurves(_title, _curves.ToList(), _emptyText);
-            enlarged._disabledOverlay = _disabledOverlay;
+            var enlarged = new TuneCurvePreview(interactive: false, _seriesIndex);
+            enlarged.SetCurves(_titleText, _curves.ToList(), _emptyText, _hintText);
 
-            using var window = new Form
+            var window = new Window
             {
-                Text = string.IsNullOrWhiteSpace(_title) ? "Tune curve" : _title,
-                StartPosition = FormStartPosition.CenterParent,
-                BackColor = PanelBack,
-                ForeColor = ForeColor,
-                ClientSize = new Size(900, 620),
-                MinimumSize = new Size(420, 320),
+                Title = string.IsNullOrWhiteSpace(_titleText) ? "Tune curve" : _titleText,
+                Width = 900,
+                Height = 620,
+                MinWidth = 420,
+                MinHeight = 320,
                 ShowInTaskbar = false,
-                KeyPreview = true
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                Content = enlarged,
             };
-            window.Controls.Add(enlarged);
+            if (UiKit.OwnerOf(this) is { } owner && owner.IsVisible) window.Owner = owner;
+            window.SetResourceReference(Window.BackgroundProperty, "PageBackgroundBrush");
+            ThemeService.Register(window);
             window.KeyDown += (_, args) =>
             {
-                if (args.KeyCode is Keys.Escape or Keys.Enter)
-                    window.Close();
+                if (args.Key is Key.Escape or Key.Enter) window.Close();
             };
-            window.ShowDialog(FindForm());
+            return window;
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        private void Redraw()
         {
-            base.OnPaint(e);
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(PanelBack);
+            var plot = _plot.Plot;
+            plot.Clear();
+            StewMacChart.Apply(plot);
+            plot.Legend.IsVisible = false;
 
-            using var titleBrush = new SolidBrush(ForeColor);
-            using var mutedBrush = new SolidBrush(TextMuted);
-            using var numberBrush = new SolidBrush(AxisNumber);
-            using var gridPen = new Pen(Grid, 1);
-            using var axisPen = new Pen(Axis, 1);
-            using var overlayBrush = new SolidBrush(Color.FromArgb(150, 0x18, 0x1D, 0x25));
-
-            g.DrawString(_title, Font, titleBrush, 8, 6);
-            DrawPopoutHint(g, mutedBrush);
-
-            float tickSize = Math.Clamp(Height / 48f, 7f, 9.5f);
-            using var tickFont = new Font(Font.FontFamily, tickSize, FontStyle.Bold);
-            bool showCaptions = Height >= 210 && Width >= 260;
-            using var captionFont = new Font(Font.FontFamily, tickSize + 1f);
-            using var minorGridPen = new Pen(Color.FromArgb(0x20, 0x26, 0x30), 1);
-
-            int leftPad = showCaptions ? 54 : 38;
-            int bottomPad = showCaptions ? 38 : 22;
-            int topPad = 28;
-            int rightPad = 14;
-            var plot = new Rectangle(
-                leftPad,
-                topPad,
-                Math.Max(20, Width - leftPad - rightPad),
-                Math.Max(20, Height - topPad - bottomPad));
-
-            // Finest readable label step per axis (labels must not overlap).
-            float xLabelWidth = g.MeasureString("100", tickFont).Width;
-            float yLabelHeight = tickFont.GetHeight(g);
-            int xStep = ChooseStep(plot.Width, xLabelWidth + 8);
-            int yStep = ChooseStep(plot.Height, yLabelHeight + 3);
-
-            // Minor gridlines one step finer, for a fine visual reference.
-            DrawGridLines(g, minorGridPen, plot, FinerStep(xStep), FinerStep(yStep));
-            DrawGridLines(g, gridPen, plot, xStep, yStep);
-
-            g.DrawLine(axisPen, plot.Left, plot.Bottom, plot.Right, plot.Bottom);
-            g.DrawLine(axisPen, plot.Left, plot.Top, plot.Left, plot.Bottom);
-
-            DrawAxisNumbers(g, tickFont, numberBrush, plot, xStep, yStep);
-            if (showCaptions)
-                DrawAxisCaptions(g, captionFont, mutedBrush, plot);
+            plot.Axes.SetLimits(0, 100, 0, 100);
+            plot.Axes.Bottom.TickGenerator = new ScottPlot.TickGenerators.NumericFixedInterval(25);
+            plot.Axes.Left.TickGenerator = new ScottPlot.TickGenerators.NumericFixedInterval(25);
+            plot.Axes.Bottom.Label.Text = _interactive ? "" : "Input %";
+            plot.Axes.Left.Label.Text = _interactive ? "" : "Output %";
 
             if (!HasCurve)
             {
-                DrawCentered(g, _emptyText, mutedBrush, plot);
+                StyleNote(plot.Add.Annotation(_emptyText, ScottPlot.Alignment.MiddleCenter));
+                _plot.Refresh();
                 return;
             }
 
+            var color = StewMacChart.Series(_seriesIndex);
             for (int i = 0; i < _curves.Count; i++)
             {
                 var (points, disabled) = _curves[i];
                 if (points is not { Count: >= 2 }) continue;
-
-                var drawPoints = points
-                    .Select(p => new PointF(
-                        plot.Left + (float)(Math.Clamp(p.InputPercent, 0, 100) / 100.0 * plot.Width),
-                        plot.Bottom - (float)(Math.Clamp(p.OutputPercent, 0, 100) / 100.0 * plot.Height)))
-                    .ToArray();
-                using var pen = new Pen(disabled ? Color.FromArgb(90, Curve) : Curve, 2.5f)
-                {
-                    DashStyle = i switch { 1 => DashStyle.Dash, 2 => DashStyle.Dot, _ => DashStyle.Solid }
-                };
-                g.DrawLines(pen, drawPoints);
+                var line = plot.Add.Scatter(
+                    points.Select(p => Math.Clamp(p.InputPercent, 0, 100)).ToArray(),
+                    points.Select(p => Math.Clamp(p.OutputPercent, 0, 100)).ToArray());
+                line.Color = disabled ? color.WithAlpha(90) : color;
+                line.LineWidth = 2.5f;
+                line.MarkerSize = 0;
+                line.LinePattern = i switch { 1 => ScottPlot.LinePattern.Dashed, 2 => ScottPlot.LinePattern.Dotted, _ => ScottPlot.LinePattern.Solid };
             }
 
             // Identical curves draw on top of each other, so say so.
@@ -174,123 +182,23 @@ namespace CastleOverlayV2.Controls
             if (present.Count >= 2 && present.All(c => c.SequenceEqual(present[0])))
             {
                 string same = present.Count == 2 ? "same in both tunes" : $"same in all {present.Count} tunes";
-                SizeF size = g.MeasureString(same, Font);
-                g.DrawString(same, Font, mutedBrush, plot.Right - size.Width - 6, plot.Bottom - size.Height - 6);
+                StyleNote(plot.Add.Annotation(same, ScottPlot.Alignment.LowerRight));
             }
 
-            if (_disabledOverlay)
-            {
-                g.FillRectangle(overlayBrush, plot);
-                DrawCentered(g, "Boost disabled in tune", mutedBrush, plot);
-            }
+            if (_curves.Where(c => c.Points is { Count: >= 2 }).All(c => c.Disabled))
+                StyleNote(plot.Add.Annotation("Boost disabled in tune", ScottPlot.Alignment.MiddleCenter));
+
+            _plot.Refresh();
         }
 
-        // Candidate "nice" steps that divide 100, finest first.
-        private static readonly int[] StepCandidates = { 2, 5, 10, 20, 25, 50, 100 };
-
-        // Finest step whose labels fit within availablePx without overlapping.
-        private static int ChooseStep(float availablePx, float labelFootprintPx)
+        private static void StyleNote(ScottPlot.Plottables.Annotation note)
         {
-            foreach (int step in StepCandidates)
-            {
-                int ticks = 100 / step + 1;
-                if (availablePx / ticks >= labelFootprintPx)
-                    return step;
-            }
-            return 100;
-        }
-
-        // One step finer than the given label step (for minor gridlines).
-        private static int FinerStep(int step)
-        {
-            int index = Array.IndexOf(StepCandidates, step);
-            return index > 0 ? StepCandidates[index - 1] : step;
-        }
-
-        private static void DrawGridLines(Graphics g, Pen pen, Rectangle plot, int xStep, int yStep)
-        {
-            for (int v = 0; v <= 100; v += xStep)
-            {
-                float x = plot.Left + plot.Width * v / 100f;
-                g.DrawLine(pen, x, plot.Top, x, plot.Bottom);
-            }
-            for (int v = 0; v <= 100; v += yStep)
-            {
-                float y = plot.Bottom - plot.Height * v / 100f;
-                g.DrawLine(pen, plot.Left, y, plot.Right, y);
-            }
-        }
-
-        private void DrawAxisNumbers(Graphics g, Font font, Brush brush, Rectangle plot, int xStep, int yStep)
-        {
-            for (int value = 0; value <= 100; value += xStep)
-            {
-                // X axis: 0..100 left-to-right, drawn under the axis.
-                float x = plot.Left + plot.Width * value / 100f;
-                string xText = value.ToString();
-                SizeF xSize = g.MeasureString(xText, font);
-                float xPos = Math.Clamp(
-                    x - xSize.Width / 2f,
-                    plot.Left,
-                    plot.Right - xSize.Width);
-                g.DrawString(xText, font, brush, xPos, plot.Bottom + 3);
-            }
-
-            for (int value = 0; value <= 100; value += yStep)
-            {
-                // Y axis: 100 at top, 0 at bottom, drawn left of the axis.
-                float y = plot.Bottom - plot.Height * value / 100f;
-                string yText = value.ToString();
-                SizeF ySize = g.MeasureString(yText, font);
-                g.DrawString(
-                    yText,
-                    font,
-                    brush,
-                    plot.Left - ySize.Width - 4,
-                    y - ySize.Height / 2f);
-            }
-        }
-
-        private void DrawAxisCaptions(Graphics g, Font font, Brush brush, Rectangle plot)
-        {
-            const string xCaption = "Input %";
-            const string yCaption = "Output %";
-
-            SizeF xSize = g.MeasureString(xCaption, font);
-            g.DrawString(
-                xCaption,
-                font,
-                brush,
-                plot.Left + (plot.Width - xSize.Width) / 2f,
-                Height - xSize.Height - 4);
-
-            var state = g.Save();
-            g.TranslateTransform(8, plot.Top + plot.Height / 2f);
-            g.RotateTransform(-90);
-            SizeF ySize = g.MeasureString(yCaption, font);
-            g.DrawString(yCaption, font, brush, -ySize.Width / 2f, 0);
-            g.Restore(state);
-        }
-
-        private void DrawPopoutHint(Graphics g, Brush brush)
-        {
-            if (!_interactive || !HasCurve)
-                return;
-
-            const string hint = "⤢ Enlarge";
-            SizeF size = g.MeasureString(hint, Font);
-            g.DrawString(hint, Font, brush, Width - size.Width - 8, 6);
-        }
-
-        private void DrawCentered(Graphics g, string text, Brush brush, Rectangle bounds)
-        {
-            var size = g.MeasureString(text, Font);
-            g.DrawString(
-                text,
-                Font,
-                brush,
-                bounds.Left + (bounds.Width - size.Width) / 2f,
-                bounds.Top + (bounds.Height - size.Height) / 2f);
+            note.LabelFontName = "Segoe UI";
+            note.LabelFontSize = 12;
+            note.LabelFontColor = StewMacChart.Series(6);
+            note.LabelBackgroundColor = ScottPlot.Colors.Transparent;
+            note.LabelBorderColor = ScottPlot.Colors.Transparent;
+            note.LabelShadowColor = ScottPlot.Colors.Transparent;
         }
     }
 }

@@ -1,0 +1,40 @@
+<UserControl x:Class="CastleOverlayV2.Views.LogsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:CastleOverlayV2.Views"
+             Focusable="False">
+  <!-- Logs page: run strip, alignment bar (only while armed), channel list + chart, status strip. -->
+  <DockPanel LastChildFill="True">
+
+    <!-- Status strip: what is loaded on the left, Ready on the right. -->
+    <Border DockPanel.Dock="Bottom" Style="{DynamicResource FooterStrip}" Padding="16,6">
+      <DockPanel LastChildFill="True">
+        <TextBlock DockPanel.Dock="Right" Style="{DynamicResource StatusText}" Text="Ready"/>
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock x:Name="StatusLeft" Style="{DynamicResource StatusStrong}" Text="No logs loaded"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <Grid Margin="16,8,16,8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <v:RunStrip x:Name="RunStripView" Grid.Row="0" Margin="0,0,0,8"/>
+      <v:AlignmentBar x:Name="AlignmentBarView" Grid.Row="1" Margin="0,0,0,8"/>
+
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ContentControl x:Name="ListHost" Grid.Column="0" Margin="0,0,8,0" Focusable="False"/>
+        <Border x:Name="ChartCard" Grid.Column="1" Style="{DynamicResource DoChartCard}" ClipToBounds="True"/>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

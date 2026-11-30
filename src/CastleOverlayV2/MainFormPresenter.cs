@@ -3,6 +3,7 @@ using CastleOverlayV2.Controls;
 using CastleOverlayV2.Models;
 using CastleOverlayV2.Plot;
 using CastleOverlayV2.Services;
+using CastleOverlayV2.Views;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -22,7 +23,7 @@ namespace CastleOverlayV2
         private readonly IMainView _view;
         private readonly ConfigService _config;
         private readonly PlotManager _plot;
-        private readonly ChannelDrawer _drawer;
+        private readonly ChannelList _drawer;
         private readonly TunePanel _tunePanel;
         private readonly Func<IMiniLoggerUsbClient> _miniLoggerUsbFactory;
         private readonly Func<ICastleLinkClient> _castleLinkFactory;
@@ -62,7 +63,7 @@ namespace CastleOverlayV2
             IMainView view,
             ConfigService config,
             PlotManager plot,
-            ChannelDrawer drawer,
+            ChannelList drawer,
             TunePanel tunePanel,
             Func<IMiniLoggerUsbClient>? miniLoggerUsbFactory = null,
             Func<ICastleLinkClient>? castleLinkFactory = null)
@@ -131,6 +132,8 @@ namespace CastleOverlayV2
             _plot.TrimAfterRequested += plotX => TrimArmedRun(plotX, before: false);
             _plot.TrimResetRequested += ResetArmedRunTrim;
             _plot.TrimUndoRequested += UndoArmedRunTrim;
+            _plot.AutoTrimRequested += () => _ = SetAutoTrimAsync(!IsAutoTrimOn);
+            _plot.IsAutoTrimOn = () => IsAutoTrimOn;
             _plot.CanUndoTrim = () =>
                 _armedSlot.HasValue && _runs.TryGetValue(_armedSlot.Value, out var armed) && armed.TrimHistory.Count > 0;
             _tunePanel.AttachTuneRequested += AttachTuneToRun;
@@ -278,6 +281,14 @@ namespace CastleOverlayV2
         // ============================================================
         // RaceBox load
         // ============================================================
+        /// <summary>The first GPS button (1..3) with no run in it, or 1 when all three are full. The Download menu's RaceBox item loads into it.</summary>
+        public int FirstFreeRaceBoxUiSlot()
+        {
+            for (int ui = 1; ui <= 3; ui++)
+                if (!_runs.ContainsKey(RunSlots.Gps(ui))) return ui;
+            return 1;
+        }
+
         public async Task LoadRaceBoxRunAsync(int uiSlot)
         {
             string? path = _view.PickRaceBoxCsvFile();
@@ -621,7 +632,6 @@ namespace CastleOverlayV2
             foreach (RunData run in _runs.Values) TcCurveChannels.Apply(run);
             var states = _drawer.GetChannelStates();
             var saved = _config.Config.ChannelVisibility;
-            bool added = false;
             var loadedChannels = MiniLoggerLoader.Channels.Where(channel =>
                 _runs.Values.Any(run => run.IsMiniLogger && run.Data.ContainsKey(channel)));
             foreach (var ch in loadedChannels)
@@ -633,38 +643,23 @@ namespace CastleOverlayV2
                     : ch != MiniLoggerLoader.WheelRevsChannel &&
                       (BigLoggerChannels.Find(ch)?.VisibleByDefault ?? true);
                 _drawer.AddChannel(ch, visible);
-                added = true;
-            }
-            if (added)
-            {
-                _drawer.PerformLayout();
-                _drawer.Refresh();
             }
         }
 
         private void EnsureRaceBoxChannelsInToggleBar()
         {
-            bool added = false;
             var states = _drawer.GetChannelStates();
             if (!states.ContainsKey("RaceBox Speed"))
             {
                 _drawer.AddChannel("RaceBox Speed", true);
-                added = true;
             }
             if (!states.ContainsKey("RaceBox Distance"))
             {
                 _drawer.AddChannel("RaceBox Distance", true);
-                added = true;
             }
             if (!states.ContainsKey("RaceBox G-Force X"))
             {
                 _drawer.AddChannel("RaceBox G-Force X", true);
-                added = true;
-            }
-            if (added)
-            {
-                _drawer.PerformLayout();
-                _drawer.Refresh();
             }
         }
 
@@ -1459,11 +1454,11 @@ namespace CastleOverlayV2
             SavePaneState();
         }
 
-        private System.Windows.Forms.Timer? _paneHeightSaveTimer;
+        private System.Windows.Threading.DispatcherTimer? _paneHeightSaveTimer;
 
         private void OnPaneHeightsChanged(IReadOnlyList<double> heights)
         {
-            _paneHeightSaveTimer ??= new System.Windows.Forms.Timer { Interval = 500 };
+            _paneHeightSaveTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _paneHeightSaveTimer.Tick -= SavePaneHeightsAfterDrag;
             _paneHeightSaveTimer.Tick += SavePaneHeightsAfterDrag;
             _paneHeightSaveTimer.Stop();
@@ -1517,7 +1512,7 @@ namespace CastleOverlayV2
 
         // Slider drags fire many changes; the plot follows each one, the config file is
         // written once the slider settles.
-        private System.Windows.Forms.Timer? _bandSaveTimer;
+        private System.Windows.Threading.DispatcherTimer? _bandSaveTimer;
         private readonly Dictionary<string, (double Height, double Position)> _pendingBandSaves = new();
 
         private void OnChannelBandChanged(string channelName, double height, double position)
@@ -1527,7 +1522,7 @@ namespace CastleOverlayV2
 
             if (_bandSaveTimer == null)
             {
-                _bandSaveTimer = new System.Windows.Forms.Timer { Interval = 500 };
+                _bandSaveTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
                 _bandSaveTimer.Tick += (_, _) =>
                 {
                     _bandSaveTimer!.Stop();

@@ -1,3 +1,4 @@
+using System.IO;
 using CastleOverlayV2.Models;
 using System.IO.Compression;
 using System.Text;

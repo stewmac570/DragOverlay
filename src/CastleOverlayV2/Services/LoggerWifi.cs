@@ -1,3 +1,4 @@
+using System.IO;
 using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
@@ -177,7 +178,13 @@ public sealed class TcpMiniLoggerLineTransport : IMiniLoggerLineTransport
         _stream ?? throw new InvalidOperationException("The WiFi connection is not open.");
 }
 
-/// <summary>The Big logger's <c>wifi</c> commands. Passwords go to the logger and are never read back.</summary>
+/// <summary>One saved network. <see cref="Password"/> is null when the logger's firmware can't send it back.</summary>
+public sealed record WifiNetwork(string Name, string? Password);
+
+/// <summary>What the logger holds. <see cref="UpdatePassword"/> is null when none is set or the firmware can't say.</summary>
+public sealed record WifiSettingsRead(bool PasswordsSupported, IReadOnlyList<WifiNetwork> Networks, string? UpdatePassword);
+
+/// <summary>The Big logger's <c>wifi</c> commands. Newer firmware sends passwords back (<c>wifi show</c>); older firmware does not.</summary>
 public sealed class BigLoggerWifiSettings
 {
     private readonly MiniLoggerUsb _logger;
@@ -195,8 +202,52 @@ public sealed class BigLoggerWifiSettings
         Status(cancellationToken).StartsWith("WiFi", StringComparison.Ordinal);
 
     public IReadOnlyList<string> Networks(CancellationToken cancellationToken = default) =>
-        _logger.RunCommand("wifi list", line => line == "END", cancellationToken)
-            .Where(line => line.StartsWith("Network: ", StringComparison.Ordinal))
+        ParseList(_logger.RunCommand("wifi list", line => line == "END", cancellationToken));
+
+    /// <summary>
+    /// The saved networks with their passwords (<c>wifi show</c>, newer firmware). Older firmware does not
+    /// know the command and answers with the WiFi help line or an error and no END: then this falls back
+    /// to <c>wifi list</c> and reports names only, with <see cref="WifiSettingsRead.PasswordsSupported"/> false.
+    /// </summary>
+    public WifiSettingsRead Show(CancellationToken cancellationToken = default)
+    {
+        IReadOnlyList<string> lines = _logger.RunCommand("wifi show", IsShowEnd, cancellationToken);
+        if (lines.Count > 0 && lines[^1] == "END")
+            return ParseShow(lines);
+        return new WifiSettingsRead(false, Networks(cancellationToken).Select(name => new WifiNetwork(name, null)).ToList(), null);
+    }
+
+    // END ends a real reply. The help line or an error is what older firmware says to an unknown command.
+    private static bool IsShowEnd(string line) =>
+        line == "END" ||
+        line.StartsWith("ERROR", StringComparison.Ordinal) ||
+        line.StartsWith("Commands:", StringComparison.Ordinal) ||
+        line.StartsWith("WiFi", StringComparison.Ordinal);
+
+    /// <summary>Reads a <c>wifi show</c> reply: <c>Network: NAME|PASSWORD</c> lines, then <c>Update password: X</c>, then END.</summary>
+    public static WifiSettingsRead ParseShow(IEnumerable<string> lines)
+    {
+        var networks = new List<WifiNetwork>();
+        string? updatePassword = null;
+        foreach (string line in lines)
+        {
+            if (line.StartsWith("Network: ", StringComparison.Ordinal))
+            {
+                string body = line["Network: ".Length..];
+                int bar = body.IndexOf('|');   // names can't hold a |, passwords can
+                networks.Add(bar < 0 ? new WifiNetwork(body, "") : new WifiNetwork(body[..bar], body[(bar + 1)..]));
+            }
+            else if (line.StartsWith("Update password: ", StringComparison.Ordinal))
+            {
+                updatePassword = line["Update password: ".Length..];
+            }
+        }
+        return new WifiSettingsRead(true, networks, updatePassword);
+    }
+
+    /// <summary>Reads a <c>wifi list</c> reply: <c>Network: NAME</c> lines, then END.</summary>
+    public static IReadOnlyList<string> ParseList(IEnumerable<string> lines) =>
+        lines.Where(line => line.StartsWith("Network: ", StringComparison.Ordinal))
             .Select(line => line["Network: ".Length..])
             .ToList();
 

@@ -20,7 +20,7 @@ namespace CastleOverlayV2.Services
     {
         public const string HeaderLine = "Time (s),Throttle (ms),Motor RPM,Wheel (rev/s)";
 
-        // Channel keys (also used by PlotManager, ChannelDrawer, ColorMap and the presenter).
+        // Channel keys (also used by PlotManager, ChannelList, ColorMap and the presenter).
         public const string ThrottleChannel = "Logger Throttle %";
         public const string ThrottleOutChannel = "Logger Throttle Out %";
         public const string TcStateChannel = "Logger TC State";

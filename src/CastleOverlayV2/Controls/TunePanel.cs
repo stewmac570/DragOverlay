@@ -1,5 +1,13 @@
 using CastleOverlayV2.Models;
-using System.Drawing.Drawing2D;
+using CastleOverlayV2.Services;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace CastleOverlayV2.Controls
 {
@@ -8,48 +16,45 @@ namespace CastleOverlayV2.Controls
     public sealed record TuneRunColumn(int Slot, string LogName, TuneSettings? Tune);
 
     /// <summary>
-    /// The Tune page (Docs/UI_Layout_Plan.md): every loaded run's tune side by side.
-    /// Left: a settings table, one column per run, rows that differ highlighted, with
-    /// "Show only differences". The radio throttle speed rows are typed in per run.
+    /// The Tune page: every loaded run's tune side by side, native WPF on the Stew Mac theme.
+    /// Left: a settings table, one column per run, rows that differ marked amber, with "Show only differences".
+    /// The groups used for tuning (radio throttle speed, boost, turbo) stay open; the rest start folded into a strip
+    /// above the table with an amber count of what differs. The radio throttle speed rows are typed in per run.
     /// Right: the throttle and boost-by-throttle curves of every tune on one chart each.
     /// </summary>
     public sealed class TunePanel : UserControl
     {
-        private static readonly Color SurfaceWindow = Color.FromArgb(0x13, 0x17, 0x1E);
-        private static readonly Color SurfacePanel = Color.FromArgb(0x16, 0x1B, 0x23);
-        private static readonly Color SurfaceBar = Color.FromArgb(0x1B, 0x21, 0x2B);
-        private static readonly Color SurfaceInput = Color.FromArgb(0x20, 0x26, 0x31);
-        private static readonly Color DiffRow = Color.FromArgb(0x22, 0x1D, 0x10);
-        private static readonly Color TextPrimary = Color.FromArgb(0xE6, 0xE9, 0xEF);
-        private static readonly Color TextSecond = Color.FromArgb(0x9A, 0xA3, 0xB2);
-        private static readonly Color TextDim = Color.FromArgb(0x5C, 0x65, 0x73);
-        private static readonly Color TextAlert = Color.FromArgb(0xF5, 0xC5, 0x42);
-        private static readonly Color BorderDef = Color.FromArgb(0x29, 0x2F, 0x39);
-        private static readonly Color AccentBlue = Color.FromArgb(0x2D, 0x6C, 0xB5);
-
-        private const int SettingColumnWidth = 250;
-        private const int RowHeight = 26;
-        private const int MaxValueColumnWidth = 260;
+        private const double ValueColumnMinWidth = 120;
+        private const double SettingColumnWidth = 190; // labels wrap inside it
+        private const string RadioKey = "Radio throttle speed";
+        private const string RadioTitle = "Radio throttle speed (typed in, saved with the project)";
+        private const string OtherKey = "Other settings";
 
         public event Action<int?>? AttachTuneRequested;
         public event Action<int, RadioTuneSettings>? RadioSettingsChanged;
 
-        private readonly Label _diffBadge;
+        private readonly ConfigService? _config;
         private readonly CheckBox _onlyDiffs;
-        private readonly Panel _scroll;
-        private readonly FlowLayoutPanel _table;
-        private readonly TuneCurvePreview _throttleCurve;
-        private readonly TuneCurvePreview _boostCurve;
-        private readonly ToolTip _toolTip = new() { ShowAlways = true };
+        private readonly Border _diffChip;
+        private readonly TextBlock _diffText;
+        private readonly Border _strip;
+        private readonly WrapPanel _stripButtons;
+        private readonly Border _tableCard;
+        private readonly Border _emptyState;
+        private readonly Grid _headerGrid = new();
+        private readonly Grid _bodyGrid = new();
+        private readonly ScrollViewer _bodyScroll;
+        private readonly TuneCurvePreview _throttleCurve = new(seriesIndex: 1);
+        private readonly TuneCurvePreview _boostCurve = new(seriesIndex: 2);
 
         private IReadOnlyList<TuneRunColumn> _columns = Array.Empty<TuneRunColumn>();
-        private readonly List<TableRow> _rows = new();
+        private readonly List<GroupModel> _groups = new();
         // Working copy of each run's radio settings (slot -> settings), edited in place.
         private readonly Dictionary<int, RadioTuneSettings> _radio = new();
-        // Group titles folded away with their arrow; kept across table rebuilds.
-        private readonly HashSet<string> _collapsedGroups = new();
+        // Open or folded choice per group, kept across rebuilds (and, with a config, across restarts).
+        private readonly Dictionary<string, bool> _open = new(StringComparer.OrdinalIgnoreCase);
 
-        // ---- Which .dat settings to show, grouped. Anything not listed lands in "Other". ----
+        // ---- Which .dat settings to show, grouped. Anything not listed lands in "Other settings". ----
         private static readonly (string Group, (string Key, string Label)[] Rows)[] SettingGroups =
         {
             ("Boost", new[]
@@ -103,6 +108,9 @@ namespace CastleOverlayV2.Controls
             }),
         };
 
+        // The groups used for tuning start open; everything else starts folded.
+        private static bool OpenByDefault(string key) => key is RadioKey or "Boost" or "Turbo";
+
         private enum RadioField { Mode, Point1Position, Point1Speed, Point2Position, Point2Speed, Point3Speed }
 
         private static readonly (RadioField Field, string Label)[] RadioRows =
@@ -115,89 +123,155 @@ namespace CastleOverlayV2.Controls
             (RadioField.Point3Speed, "Point 3 speed"),
         };
 
-        public TunePanel()
+        private sealed class RowModel
         {
-            Dock = DockStyle.Fill;
-            BackColor = SurfaceWindow;
-            ForeColor = TextPrimary;
+            public string Label = "";
+            /// <summary>The text for run column <c>index</c>; null when that run has nothing for this row.</summary>
+            public Func<int, string?> Value = _ => null;
+            public List<FrameworkElement> Cells = new();
+            public List<UIElement> Pieces = new();
+            public TextBlock? LabelBlock;
+            public Border? Back;
+            public bool IsDifferent;
+        }
 
-            // ---- Curves on the right ----
-            _throttleCurve = new TuneCurvePreview { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 8) };
-            _boostCurve = new TuneCurvePreview { Dock = DockStyle.Fill, Margin = new Padding(0, 8, 0, 0) };
-            var curves = new TableLayoutPanel
-            {
-                Dock = DockStyle.Right,
-                Width = 520,
-                ColumnCount = 1,
-                RowCount = 2,
-                Padding = new Padding(12, 12, 16, 12),
-                BackColor = SurfaceWindow
-            };
-            curves.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            curves.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            curves.Controls.Add(_throttleCurve, 0, 0);
-            curves.Controls.Add(_boostCurve, 0, 1);
+        private sealed class GroupModel
+        {
+            public string Key = "";
+            public string Title = "";
+            public List<RowModel> Rows = new();
+            public Border? HeaderRow;
+            public int DifferCount => Rows.Count(r => r.IsDifferent);
+        }
 
-            // ---- Settings table on the left ----
-            _scroll = new DarkScrollPanel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = SurfaceWindow };
-            _table = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                BackColor = SurfacePanel,
-                Margin = new Padding(0),
-                Padding = new Padding(0),
-                Location = new Point(16, 0)
-            };
-            _scroll.Controls.Add(_table);
-            _scroll.Resize += (_, _) => SizeRows();
+        public TunePanel(ConfigService? config = null)
+        {
+            _config = config;
+            if (config?.Config.TuneGroupOpen is { } saved)
+                foreach (var pair in saved) _open[pair.Key] = pair.Value;
 
-            // ---- Bar above the table ----
-            var bar = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 52,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                Padding = new Padding(16, 12, 0, 0),
-                BackColor = SurfaceWindow
-            };
-            bar.Controls.Add(new Label
-            {
-                Text = "Tune comparison",
-                AutoSize = true,
-                Font = new Font(SystemFonts.DefaultFont.FontFamily, 12f, FontStyle.Bold),
-                ForeColor = TextPrimary,
-                Margin = new Padding(0, 2, 14, 0)
-            });
-            _diffBadge = new Label
-            {
-                AutoSize = true,
-                Font = new Font(SystemFonts.DefaultFont.FontFamily, 9f, FontStyle.Bold),
-                ForeColor = TextAlert,
-                BackColor = Color.FromArgb(0x4A, 0x3A, 0x12),
-                Padding = new Padding(8, 4, 8, 4),
-                Margin = new Padding(0, 2, 18, 0)
-            };
-            bar.Controls.Add(_diffBadge);
-            _onlyDiffs = new CheckBox
-            {
-                Text = "Show only differences",
-                AutoSize = true,
-                ForeColor = TextSecond,
-                Margin = new Padding(0, 6, 0, 0)
-            };
-            _onlyDiffs.CheckedChanged += (_, _) => ApplyRowFilter();
-            bar.Controls.Add(_onlyDiffs);
+            var root = new Grid();
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MinWidth = 480 });
+            root.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = 300 });
 
-            Controls.Add(_scroll);
-            Controls.Add(bar);
-            Controls.Add(curves);
-            _scroll.BringToFront();
+            // ---- Left: bar, folded strip, table ----
+            var left = new Grid();
+            left.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            left.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            left.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+
+            var bar = new WrapPanel { Margin = new Thickness(0, 0, 0, 8), VerticalAlignment = VerticalAlignment.Center };
+            var title = UiKit.Text("Tune comparison", "SectionHeadingText", wrap: false);
+            title.FontSize = 18;
+            title.Margin = new Thickness(0, 0, 14, 0);
+            title.VerticalAlignment = VerticalAlignment.Center;
+            bar.Children.Add(title);
+            _diffText = UiKit.Text("", "TableCellText", wrap: false);
+            _diffChip = UiKit.Styled<Border>("RowChipWarn");
+            _diffChip.Child = _diffText;
+            _diffChip.Margin = new Thickness(0, 0, 16, 0);
+            _diffChip.Visibility = Visibility.Collapsed;
+            bar.Children.Add(_diffChip);
+            _onlyDiffs = UiKit.Styled<CheckBox>("BrandCheck");
+            _onlyDiffs.Content = "Show only differences";
+            _onlyDiffs.VerticalAlignment = VerticalAlignment.Center;
+            _onlyDiffs.Checked += (_, _) => ApplyRowFilter();
+            _onlyDiffs.Unchecked += (_, _) => ApplyRowFilter();
+            bar.Children.Add(_onlyDiffs);
+            left.Children.Add(bar);
+
+            _strip = new Border { Margin = new Thickness(0, 0, 0, 8), Visibility = Visibility.Collapsed };
+            var stripRow = new WrapPanel { VerticalAlignment = VerticalAlignment.Center };
+            var stripLabel = UiKit.Text("Folded, not used for tuning:", "FieldLabel", wrap: false);
+            stripLabel.VerticalAlignment = VerticalAlignment.Center;
+            stripLabel.Margin = new Thickness(0, 0, 10, 0);
+            stripRow.Children.Add(stripLabel);
+            _stripButtons = new WrapPanel();
+            stripRow.Children.Add(_stripButtons);
+            _strip.Child = stripRow;
+            Grid.SetRow(_strip, 1);
+            left.Children.Add(_strip);
+
+            // Table: a fixed header row over a body that scrolls up and down. Both sit in one sideways scroller,
+            // so a narrow window scrolls them together instead of cutting a column off.
+            _bodyScroll = new ScrollViewer
+            {
+                VerticalScrollBarVisibility = ScrollBarVisibility.Visible,
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = _bodyGrid,
+            };
+            var tableInner = new Grid();
+            tableInner.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            tableInner.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            // The body's scroll bar is always there (10 wide in the theme), so the header leaves the same room.
+            _headerGrid.Margin = new Thickness(0, 0, 10, 0);
+            tableInner.Children.Add(_headerGrid);
+            Grid.SetRow(_bodyScroll, 1);
+            tableInner.Children.Add(_bodyScroll);
+            var sideways = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                Content = tableInner,
+            };
+            _tableCard = UiKit.Styled<Border>("CardFlat");
+            _tableCard.Padding = new Thickness(0);
+            _tableCard.ClipToBounds = true;
+            _tableCard.Child = sideways;
+            Grid.SetRow(_tableCard, 2);
+            left.Children.Add(_tableCard);
+
+            _emptyState = BuildEmptyState();
+            Grid.SetRow(_emptyState, 2);
+            left.Children.Add(_emptyState);
+
+            // ---- Right: the two curve charts, both always inside the window ----
+            var right = new Grid { Margin = new Thickness(12, 0, 0, 0) };
+            right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 120 });
+            right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(8) });
+            right.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 120 });
+            right.Children.Add(_throttleCurve);
+            Grid.SetRow(_boostCurve, 2);
+            right.Children.Add(_boostCurve);
+            Grid.SetColumn(right, 1);
+
+            root.Children.Add(left);
+            root.Children.Add(right);
+            Content = root;
 
             SetRuns(Array.Empty<TuneRunColumn>());
+        }
+
+        // ---- Hooks for the --shots preview, which draws each state of this page ----
+        internal void PreviewScrollTop() => _bodyScroll.ScrollToTop();
+
+        internal void PreviewOnlyDifferences(bool on) => _onlyDiffs.IsChecked = on;
+
+        internal void PreviewGroupOpen(string key, bool open)
+        {
+            SetOpen(key, open);
+            RenderBody();
+            RefreshStrip();
+            ApplyRowFilter();
+        }
+
+        internal Window PreviewThrottlePopout() => _throttleCurve.BuildPopout();
+
+        private Border BuildEmptyState()
+        {
+            var card = UiKit.Styled<Border>("Card");
+            card.VerticalAlignment = VerticalAlignment.Top;
+            var stack = new StackPanel();
+            stack.Children.Add(UiKit.Text(
+                "Load a Castle log on the Logs tab, then attach its Castle Link .dat tune to compare it here.",
+                "TableCellText"));
+            var preview = UiKit.Button("Preview a tune without a log…");
+            preview.HorizontalAlignment = HorizontalAlignment.Left;
+            preview.Margin = new Thickness(0, 12, 0, 0);
+            preview.Click += (_, _) => AttachTuneRequested?.Invoke(null);
+            stack.Children.Add(preview);
+            card.Child = stack;
+            return card;
         }
 
         /// <summary>Show these runs side by side. Called whenever runs or tunes change.</summary>
@@ -208,37 +282,39 @@ namespace CastleOverlayV2.Controls
             foreach (var col in columns.Where(c => c.Slot > 0))
                 _radio[col.Slot] = (col.Tune?.Radio ?? new RadioTuneSettings()).Clone();
             RebuildTable();
+            _bodyScroll.ScrollToTop();
             UpdateCurves();
         }
 
         // ============================================================
-        // Table
+        // Model
         // ============================================================
 
-        private void RebuildTable()
+        private bool IsOpen(string key) => _open.TryGetValue(key, out bool open) ? open : OpenByDefault(key);
+
+        private void SetOpen(string key, bool open)
         {
-            _table.SuspendLayout();
-            var old = _table.Controls.Cast<Control>().ToList();
-            _table.Controls.Clear();
-            foreach (var c in old) c.Dispose();
-            _rows.Clear();
-
-            if (_columns.Count == 0)
+            _open[key] = open;
+            if (_config != null)
             {
-                _table.Controls.Add(MakeEmptyState());
-                _table.ResumeLayout(true);
-                _diffBadge.Visible = false;
-                SizeRows();
-                return;
+                _config.Config.TuneGroupOpen = new Dictionary<string, bool>(_open);
+                _config.Save();
             }
+        }
 
-            _table.Controls.Add(MakeHeaderRow());
+        private static bool IsRawTable(string key) => key.Contains("65535") || key.Contains("65534");
+
+        private void BuildModel()
+        {
+            _groups.Clear();
+            if (_columns.Count == 0) return;
 
             if (_columns.Any(c => c.Slot > 0))
             {
-                AddRow(TableRow.Group("Radio throttle speed (typed in, saved with the project)"));
+                var radio = new GroupModel { Key = RadioKey, Title = RadioTitle };
                 foreach (var (field, label) in RadioRows)
-                    AddRow(MakeRadioRow(field, label));
+                    radio.Rows.Add(MakeRadioRow(field, label));
+                _groups.Add(radio);
             }
 
             var tunes = _columns.Select(c => c.Tune).ToList();
@@ -247,12 +323,13 @@ namespace CastleOverlayV2.Controls
             {
                 var present = rows.Where(r => tunes.Any(t => t?.Fields.ContainsKey(r.Key) == true)).ToList();
                 if (present.Count == 0) continue;
-                AddRow(TableRow.Group(group));
+                var model = new GroupModel { Key = group, Title = group };
                 foreach (var (key, label) in present)
                 {
                     shownKeys.Add(key);
-                    AddRow(MakeValueRow(label, key));
+                    model.Rows.Add(MakeValueRow(label, key));
                 }
+                _groups.Add(model);
             }
 
             // Everything else in the .dat file (skips the raw curve tables, which are charted).
@@ -265,183 +342,267 @@ namespace CastleOverlayV2.Controls
                 .ToList();
             if (otherKeys.Count > 0)
             {
-                AddRow(TableRow.Group("Other settings"));
-                foreach (var key in otherKeys)
-                    AddRow(MakeValueRow(key, key));
+                var other = new GroupModel { Key = OtherKey, Title = OtherKey };
+                foreach (var key in otherKeys) other.Rows.Add(MakeValueRow(key, key));
+                _groups.Add(other);
             }
-
-            _table.ResumeLayout(true);
-            RefreshDiffs();
         }
 
-        private static bool IsRawTable(string key) =>
-            key.Contains("65535") || key.Contains("65534");
-
-        private void AddRow(TableRow row)
+        private RowModel MakeValueRow(string label, string key) => new()
         {
-            if (row.IsGroup)
+            Label = label,
+            Value = i => _columns[i].Tune != null && _columns[i].Tune!.Fields.TryGetValue(key, out var v) ? v : null,
+        };
+
+        private RowModel MakeRadioRow(RadioField field, string label) => new()
+        {
+            Label = label,
+            Value = i =>
             {
-                string title = row.GroupTitle;
-                row.SetCollapsed(_collapsedGroups.Contains(title));
-                row.GroupClicked += () =>
-                {
-                    if (!_collapsedGroups.Remove(title)) _collapsedGroups.Add(title);
-                    row.SetCollapsed(_collapsedGroups.Contains(title));
-                    ApplyRowFilter();
-                };
-            }
-            _rows.Add(row);
-            _table.Controls.Add(row);
+                int slot = _columns[i].Slot;
+                if (slot <= 0 || !_radio.TryGetValue(slot, out var radio)) return null;
+                int mode = Math.Clamp(radio.Mode, 1, 3);
+                if (field == RadioField.Mode) return $"Mode {mode}";
+                if (!RadioFieldApplies(field, mode)) return null;
+                double value = GetRadio(radio, field, mode) ?? 0;
+                return $"{Math.Clamp(Math.Round(value), 0, 100)}%";
+            },
+        };
+
+        // ============================================================
+        // Table drawing
+        // ============================================================
+
+        private void RebuildTable()
+        {
+            BuildModel();
+            bool empty = _columns.Count == 0;
+            _tableCard.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;
+            _emptyState.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+            ComputeDiffs();
+            RenderHeader();
+            RenderBody();
+            RefreshStrip();
+            ApplyRowFilter();
         }
 
-        private Control MakeEmptyState()
+        private void DefineColumns(Grid grid)
         {
-            var panel = new Panel { Height = 120, BackColor = SurfaceWindow, Margin = new Padding(0) };
-            var text = new Label
-            {
-                Text = "Load a Castle log on the Logs tab, then attach its Castle Link .dat tune to compare it here.",
-                AutoSize = true,
-                ForeColor = TextSecond,
-                Location = new Point(0, 12)
-            };
-            var preview = MakeButton("Preview a tune without a log…");
-            preview.Location = new Point(0, 44);
-            preview.Size = new Size(220, 30);
-            preview.Click += (_, _) => AttachTuneRequested?.Invoke(null);
-            panel.Controls.Add(text);
-            panel.Controls.Add(preview);
-            return panel;
+            grid.ColumnDefinitions.Clear();
+            grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(SettingColumnWidth) });
+            for (int i = 0; i < _columns.Count; i++)
+                grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star), MinWidth = ValueColumnMinWidth });
         }
 
-        private Control MakeHeaderRow()
+        private void RenderHeader()
         {
-            var header = new TableRow(isHeader: true) { Height = 100 };
-            header.SetSetting("Setting");
-            foreach (var col in _columns)
+            _headerGrid.Children.Clear();
+            _headerGrid.RowDefinitions.Clear();
+            DefineColumns(_headerGrid);
+            if (_columns.Count == 0) return;
+
+            var back = UiKit.Styled<Border>("DoTableHeader");
+            Grid.SetColumnSpan(back, _columns.Count + 1);
+            _headerGrid.Children.Add(back);
+
+            var setting = UiKit.Text("Setting", "TableCellBoldText");
+            setting.Margin = new Thickness(10, 8, 12, 8);
+            _headerGrid.Children.Add(setting);
+
+            for (int i = 0; i < _columns.Count; i++)
             {
-                var cell = new Panel { BackColor = SurfaceBar };
-                var line = new RunLineSample(Math.Max(0, col.Slot - 1)) { Bounds = new Rectangle(0, 10, 28, 10) };
-                var title = new Label
+                var col = _columns[i];
+                var cell = new StackPanel { Margin = new Thickness(8) };
+
+                var top = new StackPanel { Orientation = Orientation.Horizontal };
+                top.Children.Add(RunLineSample(Math.Max(0, col.Slot - 1)));
+                var runTitle = UiKit.Text(col.Slot > 0 ? $"Run {col.Slot}" : "Preview", "TableCellBoldText", wrap: false);
+                runTitle.Margin = new Thickness(8, 0, 0, 0);
+                top.Children.Add(runTitle);
+                cell.Children.Add(top);
+
+                string tuneName = col.Tune?.SourceFileName is { Length: > 0 } name ? name : "no tune file";
+                if (!string.IsNullOrEmpty(col.LogName))
                 {
-                    Text = col.Slot > 0 ? $"Run {col.Slot}" : "Preview",
-                    AutoSize = true,
-                    Font = new Font(SystemFonts.DefaultFont.FontFamily, 9f, FontStyle.Bold),
-                    ForeColor = TextPrimary,
-                    Location = new Point(32, 6)
-                };
-                string fileText = (string.IsNullOrEmpty(col.LogName) ? "" : col.LogName + "\n")
-                    + (col.Tune?.SourceFileName is { Length: > 0 } tuneName ? tuneName : "no tune file");
-                var files = new Label
-                {
-                    Text = fileText,
-                    AutoSize = false,
-                    AutoEllipsis = true,
-                    ForeColor = TextSecond,
-                    Location = new Point(0, 28),
-                    Size = new Size(200, 32)
-                };
-                var attach = MakeButton(col.Tune?.SourceFileName is { Length: > 0 } ? "Change tune…" : "Attach tune…");
-                attach.Size = new Size(110, 26);
-                attach.Location = new Point(0, 64);
+                    var log = UiKit.Text(col.LogName, "MonoText");
+                    UiKit.Foreground(log, "TextSecondaryBrush");
+                    log.Margin = new Thickness(0, 4, 0, 0);
+                    cell.Children.Add(log);
+                }
+                var tune = UiKit.Text(tuneName, "MonoText");
+                UiKit.Foreground(tune, "TextSecondaryBrush");
+                tune.Margin = new Thickness(0, string.IsNullOrEmpty(col.LogName) ? 4 : 0, 0, 0);
+                cell.Children.Add(tune);
+
+                bool hasTune = col.Tune?.SourceFileName is { Length: > 0 };
+                string runName = col.Slot > 0 ? $"Run {col.Slot}" : "the preview";
+                var attach = UiKit.Button(hasTune ? "Change tune…" : "Attach tune…", "PlainButton",
+                    $"{(hasTune ? "Change" : "Attach")} the tune for {runName}");
+                attach.HorizontalAlignment = HorizontalAlignment.Left;
+                attach.Margin = new Thickness(0, 8, 0, 0);
                 int slot = col.Slot;
                 attach.Click += (_, _) => AttachTuneRequested?.Invoke(slot > 0 ? slot : null);
-                _toolTip.SetToolTip(files, fileText.Replace("\n", "  ·  "));
+                cell.Children.Add(attach);
 
-                cell.Controls.Add(line);
-                cell.Controls.Add(title);
-                cell.Controls.Add(files);
-                cell.Controls.Add(attach);
-                cell.Resize += (_, _) => files.Width = Math.Max(0, cell.Width - 4);
-                header.AddCell(cell);
+                Grid.SetColumn(cell, i + 1);
+                _headerGrid.Children.Add(cell);
             }
-            return header;
         }
 
-        private TableRow MakeValueRow(string label, string key)
+        private static FrameworkElement RunLineSample(int runIndex)
         {
-            var row = new TableRow(isHeader: false);
-            row.SetSetting(label);
-            foreach (var col in _columns)
+            var line = new Line { X1 = 0, X2 = 28, Y1 = 0, Y2 = 0, StrokeThickness = 2, VerticalAlignment = VerticalAlignment.Center };
+            line.SetResourceReference(Shape.StrokeProperty, "TextPrimaryBrush");
+            line.StrokeDashArray = (runIndex % 3) switch
             {
-                string value = col.Tune != null && col.Tune.Fields.TryGetValue(key, out var v) ? v : "–";
-                var cell = new Label
-                {
-                    Text = value,
-                    AutoSize = false,
-                    AutoEllipsis = true,
-                    TextAlign = ContentAlignment.MiddleLeft,
-                    ForeColor = TextPrimary
-                };
-                _toolTip.SetToolTip(cell, value);
-                row.AddCell(cell, () => cell.Text);
-            }
-            return row;
+                1 => new DoubleCollection { 4, 3 },
+                2 => new DoubleCollection { 1, 3 },
+                _ => new DoubleCollection(),
+            };
+            return line;
         }
 
-        private TableRow MakeRadioRow(RadioField field, string label)
+        private void RenderBody()
         {
-            var row = new TableRow(isHeader: false);
-            row.SetSetting(label);
-            foreach (var col in _columns)
+            _bodyGrid.Children.Clear();
+            _bodyGrid.RowDefinitions.Clear();
+            DefineColumns(_bodyGrid);
+            foreach (var group in _groups)
             {
-                if (col.Slot <= 0)
-                {
-                    row.AddCell(MakeDash(null), () => "–");
-                    continue;
-                }
-
-                var radio = _radio[col.Slot];
-                int mode = Math.Clamp(radio.Mode, 1, 3);
-                int slot = col.Slot;
-
-                if (field == RadioField.Mode)
-                {
-                    var combo = new ComboBox
-                    {
-                        DropDownStyle = ComboBoxStyle.DropDownList,
-                        FlatStyle = FlatStyle.Flat,
-                        BackColor = SurfaceInput,
-                        ForeColor = TextPrimary,
-                        Width = 110
-                    };
-                    combo.Items.AddRange(new object[] { "Mode 1", "Mode 2", "Mode 3" });
-                    combo.SelectedIndex = mode - 1;
-                    combo.SelectedIndexChanged += (_, _) => RadioEdited(slot, field, combo.SelectedIndex + 1);
-                    row.AddCell(combo, () => combo.Text, fixedWidth: 110);
-                    continue;
-                }
-
-                if (!RadioFieldApplies(field, mode))
-                {
-                    row.AddCell(MakeDash($"Not used in Mode {mode}"), () => "–");
-                    continue;
-                }
-
-                var number = new NumericUpDown
-                {
-                    Minimum = 0,
-                    Maximum = 100,
-                    DecimalPlaces = 0,
-                    BackColor = SurfaceInput,
-                    ForeColor = TextPrimary,
-                    BorderStyle = BorderStyle.FixedSingle,
-                    Width = 80
-                };
-                double? current = GetRadio(radio, field, mode);
-                number.Value = current.HasValue ? (decimal)Math.Clamp(Math.Round(current.Value), 0, 100) : 0;
-                number.ValueChanged += (_, _) => RadioEdited(slot, field, (double)number.Value);
-                number.Enter += (_, _) => number.Select(0, number.Text.Length);
-                row.AddCell(number, () => $"{number.Value}%", fixedWidth: 80);
+                group.HeaderRow = null;
+                foreach (var row in group.Rows) { row.Cells.Clear(); row.Pieces.Clear(); }
             }
-            return row;
+
+            int span = _columns.Count + 1;
+            foreach (var group in _groups.Where(g => IsOpen(g.Key)))
+            {
+                int gridRow = AddGridRow();
+                var back = UiKit.Styled<Border>("DoGroupRow");
+                Grid.SetRow(back, gridRow);
+                Grid.SetColumnSpan(back, span);
+                _bodyGrid.Children.Add(back);
+
+                var fold = UiKit.Button($"▾  {group.Title}", "LinkButton", $"Fold {group.Key}");
+                fold.HorizontalAlignment = HorizontalAlignment.Left;
+                fold.Margin = new Thickness(6, 3, 6, 3);
+                fold.ToolTip = "Fold this group away";
+                string key = group.Key;
+                fold.Click += (_, _) => { SetOpen(key, false); RenderBody(); RefreshStrip(); ApplyRowFilter(); };
+                Grid.SetRow(fold, gridRow);
+                Grid.SetColumnSpan(fold, span);
+                _bodyGrid.Children.Add(fold);
+                group.HeaderRow = back;
+                back.Tag = fold; // the filter hides the button with its row
+
+                foreach (var row in group.Rows) RenderRow(row, group);
+            }
         }
 
-        private Label MakeDash(string? tooltip)
+        private int AddGridRow()
         {
-            var dash = new Label { Text = "–", ForeColor = TextDim, TextAlign = ContentAlignment.MiddleLeft };
-            if (tooltip != null) _toolTip.SetToolTip(dash, tooltip);
-            return dash;
+            _bodyGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            return _bodyGrid.RowDefinitions.Count - 1;
         }
+
+        private void RenderRow(RowModel row, GroupModel group)
+        {
+            int gridRow = AddGridRow();
+            row.Back = UiKit.Styled<Border>("DoTableRow");
+            Grid.SetRow(row.Back, gridRow);
+            Grid.SetColumnSpan(row.Back, _columns.Count + 1);
+            _bodyGrid.Children.Add(row.Back);
+            row.Pieces.Add(row.Back);
+
+            row.LabelBlock = UiKit.Text(row.Label, "TableCellText");
+            row.LabelBlock.Margin = new Thickness(10, 5, 12, 5);
+            row.LabelBlock.VerticalAlignment = VerticalAlignment.Center;
+            Grid.SetRow(row.LabelBlock, gridRow);
+            _bodyGrid.Children.Add(row.LabelBlock);
+            row.Pieces.Add(row.LabelBlock);
+
+            bool radioGroup = group.Key == RadioKey;
+            for (int i = 0; i < _columns.Count; i++)
+            {
+                FrameworkElement? editor = radioGroup && _columns[i].Slot > 0 ? RadioEditor(row, group, i) : null;
+                FrameworkElement cell = editor ?? ValueText(row.Value(i) ?? "");
+                cell.Margin = new Thickness(8, 4, 8, 4);
+                cell.VerticalAlignment = VerticalAlignment.Center;
+                Grid.SetRow(cell, gridRow);
+                Grid.SetColumn(cell, i + 1);
+                _bodyGrid.Children.Add(cell);
+                row.Cells.Add(cell);
+                row.Pieces.Add(cell);
+            }
+            StyleRow(row);
+        }
+
+        private static TextBlock ValueText(string text)
+        {
+            var block = UiKit.Text(text, "TableCellText");
+            block.HorizontalAlignment = HorizontalAlignment.Left;
+            return block;
+        }
+
+        private FrameworkElement? RadioEditor(RowModel row, GroupModel group, int index)
+        {
+            int slot = _columns[index].Slot;
+            if (!_radio.TryGetValue(slot, out var radio)) return null;
+            int mode = Math.Clamp(radio.Mode, 1, 3);
+            var (field, label) = RadioRows[group.Rows.IndexOf(row)];
+            string name = $"Run {slot} {label}";
+
+            if (field == RadioField.Mode)
+            {
+                var combo = UiKit.Styled<ComboBox>("PlainComboBox");
+                combo.Items.Add("Mode 1");
+                combo.Items.Add("Mode 2");
+                combo.Items.Add("Mode 3");
+                combo.SelectedIndex = mode - 1;
+                combo.MinWidth = 110;
+                combo.HorizontalAlignment = HorizontalAlignment.Left;
+                UiKit.Name(combo, name);
+                combo.SelectionChanged += (_, _) =>
+                {
+                    if (combo.SelectedIndex >= 0) RadioEdited(slot, field, combo.SelectedIndex + 1);
+                };
+                return combo;
+            }
+
+            // Not used in this mode: a blank cell.
+            if (!RadioFieldApplies(field, mode)) return null;
+
+            double? current = GetRadio(radio, field, mode);
+            var box = UiKit.Styled<TextBox>("FieldBox");
+            box.Text = (current.HasValue ? Math.Clamp(Math.Round(current.Value), 0, 100) : 0).ToString("0", CultureInfo.InvariantCulture);
+            box.Width = 64;
+            box.HorizontalContentAlignment = HorizontalAlignment.Right;
+            UiKit.Name(box, name + " percent");
+            box.TextChanged += (_, _) =>
+            {
+                if (TryPercent(box.Text, out int typed)) RadioEdited(slot, field, typed);
+            };
+            // A blank or out of range entry is put right when the box is left.
+            box.LostFocus += (_, _) =>
+            {
+                if (TryPercent(box.Text, out _)) return;
+                int.TryParse(box.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int typed);
+                typed = Math.Clamp(typed, 0, 100);
+                box.Text = typed.ToString("0", CultureInfo.InvariantCulture);
+                RadioEdited(slot, field, typed);
+            };
+            box.GotKeyboardFocus += (_, _) => box.SelectAll();
+
+            var holder = new StackPanel { Orientation = Orientation.Horizontal };
+            holder.Children.Add(box);
+            var percent = UiKit.Text("%", "TableCellText", wrap: false);
+            percent.Margin = new Thickness(6, 0, 0, 0);
+            percent.VerticalAlignment = VerticalAlignment.Center;
+            holder.Children.Add(percent);
+            return holder;
+        }
+
+        private static bool TryPercent(string text, out int value) =>
+            int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out value) && value is >= 0 and <= 100;
 
         private void RadioEdited(int slot, RadioField field, double value)
         {
@@ -449,6 +610,7 @@ namespace CastleOverlayV2.Controls
 
             if (field == RadioField.Mode)
             {
+                if (radio.Mode == (int)value) return;
                 radio.Mode = (int)value;
                 radio.ThrottleSpeedMode = $"Mode {(int)value}";
             }
@@ -460,13 +622,11 @@ namespace CastleOverlayV2.Controls
             RadioSettingsChanged?.Invoke(slot, radio.Clone());
 
             // A mode change switches which point rows apply. Rebuild after the combo's own
-            // event has finished, since the rebuild disposes the combo.
+            // event has finished, since the rebuild replaces the combo.
             if (field != RadioField.Mode)
                 RefreshDiffs();
-            else if (IsHandleCreated)
-                BeginInvoke(new Action(RebuildTable));
             else
-                RebuildTable();
+                Dispatcher.BeginInvoke(new Action(RebuildTable));
         }
 
         // Points count up from the bottom of the stick: Mode 1 has one speed for the whole
@@ -508,51 +668,109 @@ namespace CastleOverlayV2.Controls
             }
         }
 
+        // ============================================================
+        // Differences, strip, filter
+        // ============================================================
+
+        private void ComputeDiffs()
+        {
+            foreach (var group in _groups)
+                foreach (var row in group.Rows)
+                {
+                    var real = Enumerable.Range(0, _columns.Count).Select(row.Value).Where(v => v != null).ToList();
+                    row.IsDifferent = real.Count >= 2 && real.Distinct().Count() > 1;
+                }
+
+            int differing = _groups.Sum(g => g.DifferCount);
+            _diffChip.Visibility = _columns.Count >= 2 ? Visibility.Visible : Visibility.Collapsed;
+            _diffText.Text = differing == 1 ? "1 setting differs" : $"{differing} settings differ";
+        }
+
+        /// <summary>A radio box was edited: recolour in place, so the box being typed in keeps focus.</summary>
         private void RefreshDiffs()
         {
-            int differing = 0;
-            foreach (var row in _rows)
-                if (row.UpdateDiff()) differing++;
-
-            _diffBadge.Visible = _columns.Count >= 2;
-            _diffBadge.Text = differing == 1 ? "1 setting differs" : $"{differing} settings differ";
+            ComputeDiffs();
+            foreach (var group in _groups)
+                foreach (var row in group.Rows) StyleRow(row);
+            RefreshStrip();
             ApplyRowFilter();
+        }
+
+        // A row that differs is amber and the value that changed from run 1 is amber and bold.
+        private void StyleRow(RowModel row)
+        {
+            if (row.Back == null || row.LabelBlock == null) return;
+            row.Back.SetResourceReference(Border.BackgroundProperty, row.IsDifferent ? "AmberBgBrush" : "CardBackgroundBrush");
+            row.LabelBlock.Text = (row.IsDifferent ? "● " : "") + row.Label;
+            row.LabelBlock.SetResourceReference(TextBlock.ForegroundProperty, row.IsDifferent ? "AmberTextBrush" : "TextSecondaryBrush");
+
+            var values = Enumerable.Range(0, _columns.Count).Select(row.Value).ToList();
+            string? first = values.Count > 0 ? values[0] : null;
+            for (int i = 0; i < row.Cells.Count; i++)
+            {
+                bool changed = row.IsDifferent && i > 0 && values[i] != null && values[i] != first;
+                var cell = row.Cells[i];
+                if (cell is TextBlock text)
+                {
+                    text.SetResourceReference(TextBlock.ForegroundProperty, changed ? "AmberTextBrush" : "TextPrimaryBrush");
+                    text.FontWeight = changed ? FontWeights.Bold : FontWeights.Normal;
+                }
+                Control? control = cell as Control ?? (cell as Panel)?.Children.OfType<Control>().FirstOrDefault();
+                if (control != null)
+                {
+                    control.SetResourceReference(Control.ForegroundProperty, changed ? "AmberTextBrush" : "TextPrimaryBrush");
+                    control.FontWeight = changed ? FontWeights.Bold : FontWeights.Normal;
+                }
+            }
+        }
+
+        // Folded groups show as buttons above the table, each with an amber count of what differs.
+        private void RefreshStrip()
+        {
+            _stripButtons.Children.Clear();
+            foreach (var group in _groups.Where(g => !IsOpen(g.Key)))
+            {
+                int differs = _columns.Count >= 2 ? group.DifferCount : 0;
+                var content = new StackPanel { Orientation = Orientation.Horizontal };
+                content.Children.Add(UiKit.Text($"▸ {group.Key}", "TableCellText", wrap: false));
+                if (differs > 0)
+                {
+                    var chip = UiKit.Styled<Border>("RowChipWarn");
+                    chip.Margin = new Thickness(8, 0, 0, 0);
+                    chip.Child = UiKit.Text($"{differs} differs", "TableCellText", wrap: false);
+                    content.Children.Add(chip);
+                }
+                var button = UiKit.Styled<Button>("PlainButton");
+                button.Content = content;
+                button.Margin = new Thickness(0, 0, 8, 0);
+                UiKit.Name(button, differs > 0 ? $"Open {group.Key}, {differs} differ" : $"Open {group.Key}");
+                button.ToolTip = "Open this group in the table";
+                string key = group.Key;
+                button.Click += (_, _) => { SetOpen(key, true); RenderBody(); RefreshStrip(); ApplyRowFilter(); };
+                _stripButtons.Children.Add(button);
+            }
+            _strip.Visibility = _stripButtons.Children.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void ApplyRowFilter()
         {
-            bool onlyDiffs = _onlyDiffs.Checked;
-            _table.SuspendLayout();
-            TableRow? currentGroup = null;
-            bool groupHasVisible = false;
-            foreach (var row in _rows)
+            bool onlyDiffs = _onlyDiffs.IsChecked == true;
+            foreach (var group in _groups)
             {
-                if (row.IsGroup)
+                bool anyShown = false;
+                foreach (var row in group.Rows)
                 {
-                    if (currentGroup != null) currentGroup.Visible = groupHasVisible;
-                    currentGroup = row;
-                    groupHasVisible = false;
-                    continue;
+                    bool show = !onlyDiffs || row.IsDifferent;
+                    anyShown |= show;
+                    foreach (var piece in row.Pieces)
+                        piece.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
                 }
-                bool show = !onlyDiffs || row.IsDifferent;
-                row.Visible = show && currentGroup?.IsCollapsed != true;
-                groupHasVisible |= show;
-            }
-            if (currentGroup != null) currentGroup.Visible = groupHasVisible;
-            _table.ResumeLayout(true);
-            SizeRows();
-        }
-
-        private void SizeRows()
-        {
-            int available = _scroll.ClientSize.Width - 32;
-            int columns = Math.Max(1, _columns.Count);
-            int valueWidth = Math.Clamp((available - SettingColumnWidth) / columns, 120, MaxValueColumnWidth);
-            int width = _columns.Count == 0 ? Math.Max(400, available) : SettingColumnWidth + valueWidth * columns;
-            foreach (Control c in _table.Controls)
-            {
-                if (c is TableRow row) row.ValueColumnWidth = valueWidth;
-                c.Width = width;
+                if (group.HeaderRow != null)
+                {
+                    var visibility = anyShown ? Visibility.Visible : Visibility.Collapsed;
+                    group.HeaderRow.Visibility = visibility;
+                    if (group.HeaderRow.Tag is UIElement fold) fold.Visibility = visibility;
+                }
             }
         }
 
@@ -572,185 +790,10 @@ namespace CastleOverlayV2.Controls
                 boost[i] = (col.Tune.BoostByThrottleCurve, !IsYes(col.Tune.BoostModeEnableText, col.Tune.BoostEnabled));
             }
             _throttleCurve.SetCurves("Throttle curve", throttle, "No throttle curve");
-            _boostCurve.SetCurves("Boost by throttle (faded = boost off in that tune)", boost, "No boost curve");
+            _boostCurve.SetCurves("Boost by throttle", boost, "No boost curve", "Faded = boost off in that tune.");
         }
 
         private static bool IsYes(string text, bool fallback) =>
             string.IsNullOrWhiteSpace(text) ? fallback : text.Trim().StartsWith("Y", StringComparison.OrdinalIgnoreCase);
-
-        private static Button MakeButton(string text)
-        {
-            var b = new Button
-            {
-                Text = text,
-                FlatStyle = FlatStyle.Flat,
-                BackColor = AccentBlue,
-                ForeColor = Color.White,
-                UseVisualStyleBackColor = false,
-                TabStop = false
-            };
-            b.FlatAppearance.BorderColor = AccentBlue;
-            return b;
-        }
-
-        // ============================================================
-        // Nested: one table row (setting name + one cell per run)
-        // ============================================================
-        private sealed class TableRow : Panel
-        {
-            private readonly Label _setting;
-            private readonly List<(Control Cell, Func<string>? Value, int FixedWidth)> _cells = new();
-            private string _settingText = "";
-            private int _valueColumnWidth = 160;
-
-            public bool IsGroup { get; private set; }
-            public string GroupTitle { get; private set; } = "";
-            public bool IsCollapsed { get; private set; }
-
-            /// <summary>The arrow on a group row was clicked.</summary>
-            public event Action? GroupClicked;
-            public bool IsHeader { get; }
-            public bool IsDifferent { get; private set; }
-
-            public int ValueColumnWidth
-            {
-                get => _valueColumnWidth;
-                set { _valueColumnWidth = value; PerformLayout(); }
-            }
-
-            public TableRow(bool isHeader)
-            {
-                IsHeader = isHeader;
-                Height = RowHeight;
-                Margin = new Padding(0);
-                BackColor = isHeader ? SurfaceBar : SurfacePanel;
-                _setting = new Label
-                {
-                    AutoSize = false,
-                    AutoEllipsis = true,
-                    TextAlign = isHeader ? ContentAlignment.TopLeft : ContentAlignment.MiddleLeft,
-                    ForeColor = isHeader ? TextPrimary : TextSecond,
-                    Font = new Font(SystemFonts.DefaultFont.FontFamily, 9f, isHeader ? FontStyle.Bold : FontStyle.Regular),
-                    Padding = new Padding(10, isHeader ? 8 : 0, 0, 0)
-                };
-                Controls.Add(_setting);
-            }
-
-            public static TableRow Group(string title)
-            {
-                var row = new TableRow(isHeader: false) { IsGroup = true, Height = 30, BackColor = SurfaceBar, GroupTitle = title };
-                row._setting.ForeColor = TextPrimary;
-                row._setting.Font = new Font(SystemFonts.DefaultFont.FontFamily, 9f, FontStyle.Bold);
-                row._setting.Cursor = Cursors.Hand;
-                row.Cursor = Cursors.Hand;
-                row._setting.Click += (_, _) => row.GroupClicked?.Invoke();
-                row.Click += (_, _) => row.GroupClicked?.Invoke();
-                row.SetCollapsed(false);
-                return row;
-            }
-
-            /// <summary>Group rows only: show ▸ when folded away, ▾ when open.</summary>
-            public void SetCollapsed(bool collapsed)
-            {
-                IsCollapsed = collapsed;
-                SetSetting($"{(collapsed ? "▸" : "▾")}  {GroupTitle}");
-            }
-
-            public void SetSetting(string text)
-            {
-                _settingText = text;
-                _setting.Text = text;
-            }
-
-            public void AddCell(Control cell, Func<string>? value = null, int fixedWidth = 0)
-            {
-                _cells.Add((cell, value, fixedWidth));
-                Controls.Add(cell);
-            }
-
-            /// <summary>Compare this row's cells; tint the row and mark values that differ from run 1.</summary>
-            public bool UpdateDiff()
-            {
-                if (IsGroup || IsHeader) return false;
-                var values = _cells.Select(c => c.Value?.Invoke() ?? "").ToList();
-                var real = values.Where(v => v != "–").ToList();
-                IsDifferent = real.Count >= 2 && real.Distinct().Count() > 1;
-
-                BackColor = IsDifferent ? DiffRow : SurfacePanel;
-                _setting.ForeColor = IsDifferent ? TextAlert : TextSecond;
-                _setting.Text = (IsDifferent ? "● " : "") + _settingText;
-                string first = values.Count > 0 ? values[0] : "";
-                for (int i = 0; i < _cells.Count; i++)
-                {
-                    if (_cells[i].Cell is not Label label || label.Text == "–") continue;
-                    bool changed = IsDifferent && i > 0 && values[i] != first;
-                    label.ForeColor = changed ? TextAlert : TextPrimary;
-                    label.Font = new Font(SystemFonts.DefaultFont.FontFamily, 9f, changed ? FontStyle.Bold : FontStyle.Regular);
-                }
-                return IsDifferent;
-            }
-
-            protected override void OnLayout(LayoutEventArgs levent)
-            {
-                base.OnLayout(levent);
-                if (_setting == null || _cells == null) return; // laid out mid-constructor
-                _setting.SetBounds(0, 0, IsGroup ? Width : SettingColumnWidth, Height);
-                int x = SettingColumnWidth;
-                foreach (var (cell, _, fixedWidth) in _cells)
-                {
-                    int w = fixedWidth > 0 ? Math.Min(fixedWidth, _valueColumnWidth - 12) : _valueColumnWidth - 12;
-                    if (IsHeader)
-                        cell.SetBounds(x, 0, _valueColumnWidth - 8, Height);
-                    else if (cell is Label)
-                        cell.SetBounds(x, 0, w, Height);
-                    else
-                        cell.SetBounds(x, (Height - cell.Height) / 2, w, cell.Height);
-                    x += _valueColumnWidth;
-                }
-            }
-
-            protected override void OnPaint(PaintEventArgs e)
-            {
-                base.OnPaint(e);
-                using var pen = new Pen(IsGroup ? BorderDef : SurfaceBar);
-                e.Graphics.DrawLine(pen, 0, Height - 1, Width, Height - 1);
-            }
-        }
-
-        // ============================================================
-        // Nested: run line-style sample (solid / dashed / dotted)
-        // ============================================================
-        private sealed class RunLineSample : Control
-        {
-            private readonly int _runIndex;
-
-            public RunLineSample(int runIndex)
-            {
-                _runIndex = runIndex;
-                SetStyle(ControlStyles.SupportsTransparentBackColor | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true);
-                BackColor = Color.Transparent;
-            }
-
-            protected override void OnPaint(PaintEventArgs e)
-            {
-                using var pen = new Pen(TextPrimary, 2f)
-                {
-                    DashStyle = (_runIndex % 3) switch { 1 => DashStyle.Dash, 2 => DashStyle.Dot, _ => DashStyle.Solid }
-                };
-                e.Graphics.DrawLine(pen, 0, Height / 2, Width, Height / 2);
-            }
-        }
-
-        private sealed class DarkScrollPanel : Panel
-        {
-            protected override void OnHandleCreated(EventArgs e)
-            {
-                base.OnHandleCreated(e);
-                try { SetWindowTheme(Handle, "DarkMode_Explorer", null); } catch { }
-            }
-
-            [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
-            private static extern int SetWindowTheme(IntPtr hWnd, string? pszSubAppName, string? pszSubIdList);
-        }
     }
 }

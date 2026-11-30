@@ -2,7 +2,9 @@ using CastleOverlayV2;
 using CastleOverlayV2.Controls;
 using CastleOverlayV2.Plot;
 using CastleOverlayV2.Services;
-using ScottPlot.WinForms;
+using CastleOverlayV2.Views;
+using ScottPlot.WPF;
+using System.Windows.Threading;
 
 namespace CastleOverlayV2.Tests;
 
@@ -35,19 +37,19 @@ public sealed class MainFormPresenterTests
     }
 
     [Fact]
-    public void Presenter_can_be_constructed_against_a_fake_view()
+    public void Presenter_can_be_constructed_against_a_fake_view() => RunWithMessageLoop(() =>
     {
         // Construction exercises the ctor's event-subscriptions on every
-        // collaborator. The ChannelDrawer + TunePanel + PlotManager need
+        // collaborator. The ChannelList + TunePanel + PlotManager need
         // real WinForms instances; the test project targets net8.0-windows
         // so this is supported.
         var view = new FakeMainView();
         var config = new ConfigService();
-        var formsPlot = new FormsPlot();
+        var formsPlot = new WpfPlot();
         try
         {
             var plot = new PlotManager(formsPlot);
-            var drawer = new ChannelDrawer(
+            var drawer = new ChannelList(
                 new List<string> { "RPM", "Throttle %" },
                 new Dictionary<string, bool> { ["RPM"] = true, ["Throttle %"] = true });
             var tune = new TunePanel();
@@ -60,20 +62,20 @@ public sealed class MainFormPresenterTests
         }
         finally
         {
-            formsPlot.Dispose();
+            // (a WPF plot has nothing to dispose)
         }
-    }
+    });
 
     [Fact]
-    public async Task LoadCastleRunAsync_returns_immediately_when_picker_cancels()
+    public void LoadCastleRunAsync_returns_immediately_when_picker_cancels() => RunWithMessageLoop(async () =>
     {
         var view = new FakeMainView { CsvFileToReturn = null };
         var config = new ConfigService();
-        var formsPlot = new FormsPlot();
+        var formsPlot = new WpfPlot();
         try
         {
             var plot = new PlotManager(formsPlot);
-            var drawer = new ChannelDrawer(
+            var drawer = new ChannelList(
                 new List<string> { "RPM" },
                 new Dictionary<string, bool> { ["RPM"] = true });
             var tune = new TunePanel();
@@ -89,9 +91,9 @@ public sealed class MainFormPresenterTests
         }
         finally
         {
-            formsPlot.Dispose();
+            // (a WPF plot has nothing to dispose)
         }
-    }
+    });
 
     [Fact]
     public void Get_Castle_log_saves_a_named_csv_and_loads_it_into_the_first_slot() =>
@@ -100,7 +102,7 @@ public sealed class MainFormPresenterTests
             string folder = Path.Combine(Path.GetTempPath(), $"castle-link-{Guid.NewGuid():N}");
             var link = new FakeCastleLink(CastleLinkConnectStatus.Connected);
             var view = new FakeMainView();
-            var formsPlot = new FormsPlot();
+            var formsPlot = new WpfPlot();
             try
             {
                 MainFormPresenter presenter = PresenterWith(view, formsPlot, link, folder);
@@ -116,7 +118,7 @@ public sealed class MainFormPresenterTests
             }
             finally
             {
-                formsPlot.Dispose();
+                // (a WPF plot has nothing to dispose)
                 if (Directory.Exists(folder))
                     Directory.Delete(folder, true);
             }
@@ -132,7 +134,7 @@ public sealed class MainFormPresenterTests
                 TuneBytes = File.ReadAllBytes(Path.Combine(SamplesFolder(), "tune-2026-11-06-round8.bin"))
             };
             var view = new FakeMainView();
-            var formsPlot = new FormsPlot();
+            var formsPlot = new WpfPlot();
             try
             {
                 MainFormPresenter presenter = PresenterWith(view, formsPlot, link, folder);
@@ -147,7 +149,7 @@ public sealed class MainFormPresenterTests
             }
             finally
             {
-                formsPlot.Dispose();
+                // (a WPF plot has nothing to dispose)
                 if (Directory.Exists(folder))
                     Directory.Delete(folder, true);
             }
@@ -169,10 +171,11 @@ public sealed class MainFormPresenterTests
     [Theory]
     [InlineData(CastleLinkConnectStatus.NotFound, "No Castle Link")]
     [InlineData(CastleLinkConnectStatus.NoEsc, "ESC did not answer")]
-    public async Task Get_Castle_log_explains_what_to_plug_in(CastleLinkConnectStatus status, string expected)
+    public void Get_Castle_log_explains_what_to_plug_in(CastleLinkConnectStatus status, string expected) =>
+        RunWithMessageLoop(async () =>
     {
         var view = new FakeMainView();
-        var formsPlot = new FormsPlot();
+        var formsPlot = new WpfPlot();
         try
         {
             MainFormPresenter presenter = PresenterWith(view, formsPlot, new FakeCastleLink(status), "unused");
@@ -184,17 +187,17 @@ public sealed class MainFormPresenterTests
         }
         finally
         {
-            formsPlot.Dispose();
+            // (a WPF plot has nothing to dispose)
         }
-    }
+    });
 
     private static MainFormPresenter PresenterWith(
-        FakeMainView view, FormsPlot formsPlot, ICastleLinkClient link, string castleFolder)
+        FakeMainView view, WpfPlot formsPlot, ICastleLinkClient link, string castleFolder)
     {
         // The presenter saves its config, so this must never be the user's real settings file.
         var config = new ConfigService(Path.Combine(Path.GetTempPath(), $"castle-link-config-{Guid.NewGuid():N}"));
         config.Config.CastleLogDirectory = castleFolder;
-        var drawer = new ChannelDrawer(
+        var drawer = new ChannelList(
             new List<string> { "RPM" },
             new Dictionary<string, bool> { ["RPM"] = true });
         return new MainFormPresenter(view, config, new PlotManager(formsPlot), drawer, new TunePanel(),
@@ -210,7 +213,8 @@ public sealed class MainFormPresenterTests
         Exception? failure = null;
         var thread = new Thread(() =>
         {
-            SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
             async void Start()
             {
                 try
@@ -221,10 +225,10 @@ public sealed class MainFormPresenterTests
                 {
                     failure = ex;
                 }
-                Application.ExitThread();
+                dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal);
             }
-            SynchronizationContext.Current!.Post(_ => Start(), null);
-            Application.Run();
+            dispatcher.BeginInvoke(new Action(Start));
+            Dispatcher.Run();
         });
         thread.SetApartmentState(ApartmentState.STA);
         thread.IsBackground = true;
@@ -234,6 +238,10 @@ public sealed class MainFormPresenterTests
         if (failure is not null)
             throw new Xunit.Sdk.XunitException(failure.ToString());
     }
+
+    // The presenter and its controls are created without a message loop in these two tests.
+    private static void RunWithMessageLoop(Action test) =>
+        RunWithMessageLoop(() => { test(); return Task.CompletedTask; });
 
     private sealed class FakeCastleLink : ICastleLinkClient
     {
