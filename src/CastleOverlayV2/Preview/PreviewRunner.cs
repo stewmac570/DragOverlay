@@ -22,6 +22,9 @@ namespace CastleOverlayV2.Preview
         public static int Run(Application app, string folder)
         {
             Directory.CreateDirectory(folder);
+            // A crash inside a window must leave a note, not just a silent exit.
+            AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+                File.WriteAllText(Path.Combine(folder, "layout-check.txt"), "preview crashed: " + e.ExceptionObject);
             string settingsFolder = Path.Combine(Path.GetTempPath(), "dragoverlay-preview-" + Guid.NewGuid().ToString("N"));
             var report = new List<string>();
             var pages = new[] { (AppPage.Logs, "logs"), (AppPage.Tune, "tune"), (AppPage.Tc, "tc") };
@@ -68,6 +71,7 @@ namespace CastleOverlayV2.Preview
                         }
                     }
                     report.AddRange(LogsStates.Run(settingsFolder, mode, folder));
+                    report.AddRange(WindowStates.Run(settingsFolder, mode, folder));
                 }
             }
             catch (Exception ex)
@@ -81,7 +85,7 @@ namespace CastleOverlayV2.Preview
 
             File.WriteAllLines(Path.Combine(folder, "layout-check.txt"),
                 report.Count == 0
-                    ? new[] { "No control or text is cut off at full size, laptop size or smallest size, every window fits the 14 inch laptop screen, every control shows a focus border, and every control has a name for screen readers, in light and dark. Covered: the main window on the Logs, Tune and TC tabs, and the Logs page empty, with three runs, with the channel list collapsed, with three panes, with a run armed for alignment, and with Castle, GPS and data log runs together." }
+                    ? new[] { "No control or text is cut off at full size, laptop size or smallest size, every window fits the 14 inch laptop screen, every control shows a focus border, and every control has a name for screen readers, in light and dark. Covered: the main window on the Logs, Tune and TC tabs, and the Logs page empty, with three runs, with the channel list collapsed, with three panes, with a run armed for alignment, and with Castle, GPS and data log runs together, the Settings window with the logger connected, with passwords shown and a name changed, looking for the logger, with no logger found, after losing the logger, on older firmware and with smoothing on, and every dialog: looking, run and session pickers, download progress, errors, warnings, notices and the USB safety question." }
                     : report.ToArray());
             app.Shutdown();
             return report.Count == 0 ? 0 : 1;
