@@ -36,8 +36,8 @@ namespace CastleOverlayV2
         private readonly TcPage _tcPage = new();
         private readonly MainFormPresenter _presenter;
         private readonly HashSet<int> _loadedSlots = new();
-        private MiniLoggerLookingForm? _miniLoggerLooking;
-        private MiniLoggerLookingForm? _castleLinkBusy;
+        private LookingWindow? _miniLoggerLooking;
+        private LookingWindow? _castleLinkBusy;
         private bool _autoTrimOn;
 
         public MainWindow(ConfigService configService) : this(configService, Array.Empty<string>()) { }
@@ -383,7 +383,7 @@ namespace CastleOverlayV2
                 "Before connecting the USB cable:\n\n" +
                 "SWITCH THE CAR OFF, then UNPLUG THE LOGGER'S RECEIVER LEAD or pull its red pin.\n\n" +
                 "The car's BEC can feed back into the PC through the USB cable.",
-                MessageKind.Warning, "Cancel", "OK") == "OK";
+                MessageKind.Warning, "Cancel", "Connect") == "Connect";
 
         public async void ShowSettingsDialog()
         {
@@ -393,8 +393,8 @@ namespace CastleOverlayV2
                 _configService.Config.PinionTeeth,
                 _configService.Config.SpurTeeth,
                 _configService.Config.TransmissionRatio);
-            using var dlg = new SettingsForm(_configService);
-            if (dlg.ShowDialog(new Win32Owner(this)) == System.Windows.Forms.DialogResult.OK)
+            var dlg = new SettingsWindow(_configService, this);
+            if (dlg.ShowDialog() == true)
             {
                 _plotManager.SetVoltageSmoothing(
                     _configService.Config.VoltageSmoothingEnabled,
@@ -416,48 +416,55 @@ namespace CastleOverlayV2
         {
             if (searching)
             {
-                _miniLoggerLooking?.Dispose();
-                _miniLoggerLooking = new MiniLoggerLookingForm("Logger", "Looking for the logger…");
-                _miniLoggerLooking.Show(new Win32Owner(this));
-                _miniLoggerLooking.Refresh();
+                _miniLoggerLooking?.Finish();
+                _miniLoggerLooking = new LookingWindow("Logger", "Looking for the logger…", this);
+                _miniLoggerLooking.Show();
+                Ui.PaintNow(_miniLoggerLooking);
             }
             else
             {
-                _miniLoggerLooking?.Close();
-                _miniLoggerLooking?.Dispose();
+                _miniLoggerLooking?.Finish();
                 _miniLoggerLooking = null;
             }
         }
 
         public IReadOnlyList<MiniLoggerRunInfo>? SelectMiniLoggerRuns(IReadOnlyList<MiniLoggerRunInfo> runs, string loggerName)
         {
-            using var dialog = new MiniLoggerRunSelectionForm(runs, loggerName);
-            return dialog.ShowDialog(new Win32Owner(this)) == System.Windows.Forms.DialogResult.OK ? dialog.SelectedRuns : null;
+            var dialog = new PickListWindow($"Runs on {loggerName}",
+                $"{loggerName} · {runs.Count} run{(runs.Count == 1 ? "" : "s")}",
+                runs.Select(run => run.ToString()).ToList(),
+                _ => false,   // nothing is ticked to start with: the user picks the runs they want
+                "Download", this);
+            return dialog.ShowDialog() == true ? dialog.TickedIndexes.Select(index => runs[index]).ToList() : null;
         }
 
         public IMiniLoggerDownloadSession BeginMiniLoggerDownload(int runCount, string loggerName)
         {
-            var dialog = new MiniLoggerDownloadForm(runCount, loggerName);
-            dialog.Show(new Win32Owner(this));
+            var dialog = new DownloadWindow(runCount, loggerName, this);
+            dialog.Show();
+            Ui.PaintNow(dialog);
             return dialog;
         }
 
         public void SetCastleLinkBusy(string? message)
         {
-            _castleLinkBusy?.Close();
-            _castleLinkBusy?.Dispose();
+            _castleLinkBusy?.Finish();
             _castleLinkBusy = null;
             if (message is null)
                 return;
-            _castleLinkBusy = new MiniLoggerLookingForm("Castle Link", message);
-            _castleLinkBusy.Show(new Win32Owner(this));
-            _castleLinkBusy.Refresh();
+            _castleLinkBusy = new LookingWindow("Castle Link", message, this);
+            _castleLinkBusy.Show();
+            Ui.PaintNow(_castleLinkBusy);
         }
 
         public IReadOnlyList<CastleSessionInfo>? SelectCastleSessions(IReadOnlyList<CastleSessionInfo> sessions)
         {
-            using var dialog = new CastleSessionSelectionForm(sessions);
-            return dialog.ShowDialog(new Win32Owner(this)) == System.Windows.Forms.DialogResult.OK ? dialog.SelectedSessions : null;
+            var dialog = new PickListWindow("Logs on the ESC",
+                $"Castle Link · {sessions.Count} session{(sessions.Count == 1 ? "" : "s")}",
+                sessions.Select(session => session.ToString()).ToList(),
+                index => index == 0,   // newest first, with only the newest ticked
+                "Download", this);
+            return dialog.ShowDialog() == true ? dialog.TickedIndexes.Select(index => sessions[index]).ToList() : null;
         }
 
         // =====================================================================
