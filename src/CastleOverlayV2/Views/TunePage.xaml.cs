@@ -11,6 +11,6 @@ namespace CastleOverlayV2.Views
             InitializeComponent();
         }
 
-        internal void Attach(TunePanel tunePanel) => TuneHost.Child = tunePanel;
+        internal void Attach(TunePanel tunePanel) => Body.Children.Add(tunePanel);
     }
 }

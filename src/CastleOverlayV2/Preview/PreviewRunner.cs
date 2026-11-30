@@ -68,6 +68,8 @@ namespace CastleOverlayV2.Preview
                         }
                     }
                     report.AddRange(LogsStates.Run(settingsFolder, mode, folder));
+                    // The Tune and TC pages, through every state drawn in their mock-ups.
+                    TuneTcScenes.Run(folder, dark, settingsFolder, report);
                 }
             }
             catch (Exception ex)
@@ -88,14 +90,14 @@ namespace CastleOverlayV2.Preview
         }
 
         // Lets layout, chart drawing and the hosted controls finish before anything is measured or drawn.
-        private static void Settle(Window window)
+        internal static void Settle(Window window)
         {
             window.UpdateLayout();
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             window.UpdateLayout();
         }
 
-        private static void Shot(FrameworkElement root, string path)
+        internal static void Shot(FrameworkElement root, string path)
         {
             int width = (int)root.ActualWidth, height = (int)root.ActualHeight;
             var bitmap = new RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32);
@@ -105,6 +107,9 @@ namespace CastleOverlayV2.Preview
             var visual = new DrawingVisual();
             using (var context = visual.RenderOpen())
             {
+                // The window's own background is not part of its content: lay it down first, so dark mode is not white.
+                if (Application.Current?.TryFindResource("PageBackgroundBrush") is Brush ground)
+                    context.DrawRectangle(ground, null, new Rect(0, 0, width, height));
                 context.DrawImage(bitmap, new Rect(0, 0, width, height));
                 foreach (var host in Hosts(root))
                 {

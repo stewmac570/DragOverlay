@@ -21,6 +21,9 @@ namespace CastleOverlayV2.Controls
 
         private readonly Grid _grid = new();
 
+        /// <summary>The "run 1, run 2, run 3" headings over the value columns. The TC chart has no runs, so it turns them off.</summary>
+        public bool ShowRunHeadings { get; set; } = true;
+
         public CursorReadout()
         {
             SetResourceReference(StyleProperty, "DoReadout");
@@ -75,8 +78,9 @@ namespace CastleOverlayV2.Controls
             Grid.SetColumn(time, 0);
             Grid.SetColumnSpan(time, 2);
             _grid.Children.Add(time);
-            for (int i = 0; i < columns; i++)
-                AddCell(0, 2 + i, Text("DoReadoutDimText", $"run {i + 1}", right: true));
+            if (ShowRunHeadings)
+                for (int i = 0; i < columns; i++)
+                    AddCell(0, 2 + i, Text("DoReadoutDimText", $"run {i + 1}", right: true));
 
             for (int row = 0; row < lines.Count; row++)
             {

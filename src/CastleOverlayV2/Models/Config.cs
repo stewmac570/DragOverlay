@@ -62,6 +62,10 @@ namespace CastleOverlayV2.Models
         public List<TcCurvePoint>? TcTabHardCurve { get; set; }
         public List<TcCurvePoint>? TcTabSoftCurve { get; set; }
 
+        // Tune page: which setting groups are open in the table (group title -> open). A group not listed
+        // uses its default: the groups used for tuning start open, the rest start folded.
+        public Dictionary<string, bool> TuneGroupOpen { get; set; } = new();
+
         // Auto trim on: logs are cut to -0.5 s .. +2.5 s around the launch. Off: full logs.
         // Off by default since the WPF rebuild; the chart's right-click trim menu turns it on.
         public bool AutoTrim { get; set; } = false;

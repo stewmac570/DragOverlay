@@ -11,6 +11,6 @@ namespace CastleOverlayV2.Views
             InitializeComponent();
         }
 
-        internal void Attach(TcPanel tcPanel) => TcHost.Child = tcPanel;
+        internal void Attach(TcPanel tcPanel) => Body.Children.Add(tcPanel);
     }
 }
