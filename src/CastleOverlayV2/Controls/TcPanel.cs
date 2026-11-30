@@ -156,10 +156,10 @@ public sealed class TcPanel : UserControl, IDisposable
 
         // ---- Controls row ----
         var left = new WrapPanel { VerticalAlignment = VerticalAlignment.Bottom };
-        _source.MinWidth = 270;
+        _source.MinWidth = 240;
         UiKit.Name(_source, "Source run");
         left.Children.Add(Field("Source run", _source));
-        _loadLog = UiKit.Button("Load log…");
+        _loadLog = UiKit.Button("Load log…", "ToolButton");
         _loadLog.Click += (_, _) => LoadLogFromFile();
         left.Children.Add(Field("", _loadLog));
         _curveKind.MinWidth = 120;
@@ -174,14 +174,14 @@ public sealed class TcPanel : UserControl, IDisposable
         _curveEnd.Width = 80;
         UiKit.Name(_curveEnd, "Curve end in seconds");
         left.Children.Add(Field("Curve end (s)", _curveEnd));
-        _makeCurve = UiKit.Button("Make curve");
+        _makeCurve = UiKit.Button("Make curve", "ToolButton");
         _makeCurve.Click += (_, _) => MakeCurve();
         left.Children.Add(Field("", _makeCurve));
 
         var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
-        _readLogger = UiKit.Button("Read logger");
-        _sendLogger = UiKit.Button("Send to logger", "PrimaryButton");
-        _clearLogger = UiKit.Button("Clear logger curve");
+        _readLogger = UiKit.Button("Read logger", "ToolButton");
+        _sendLogger = UiKit.Button("Send to logger", "ToolPrimaryButton");
+        _clearLogger = UiKit.Button("Clear logger curve", "ToolButton");
         _readLogger.Click += async (_, _) => await ReadLoggerAsync();
         _sendLogger.Click += async (_, _) => await SendCurveAsync();
         _clearLogger.Click += async (_, _) => await ClearCurveAsync();
