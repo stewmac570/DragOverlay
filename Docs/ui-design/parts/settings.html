@@ -1,28 +1,35 @@
 <section class="dm-section" id="settings">
 <style>
-#settings .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-#settings .two-col > :first-child, #settings .two-col > p { grid-column: 1 / -1; }
+#settings .settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+#settings .settings-grid > .wide { grid-column: 1 / -1; }
+#settings .settings-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #settings .sm-footer { flex-wrap: wrap; }
-#settings .settings-folders { display: grid; grid-template-columns: 132px 1fr auto; gap: 8px; align-items: center; }
+#settings .settings-folders { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #settings .settings-folders .sm-field { width: 100%; }
-#settings .settings-car { display: grid; grid-template-columns: 1fr 120px; column-gap: 16px; row-gap: 3px; align-items: center; }
+#settings .settings-car { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr) 72px; column-gap: 12px; row-gap: 3px; align-items: center; }
 #settings .settings-car .sm-field { width: 100%; }
 #settings .num { text-align: right; }
 #settings .settings-smooth { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #settings .settings-smooth .win { width: 64px; }
-#settings .settings-saved { display: flex; gap: 8px; align-items: flex-start; }
-#settings .settings-wifi-add { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: center; }
-#settings .settings-inline { display: flex; gap: 8px; }
-#settings .settings-inline .sm-field { flex: 1; }
-#settings .settings-note { font-size: 12px; color: var(--text-secondary); margin: 0; }
+#settings .wifi-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#settings .wifi-head .sm-heading { margin: 0; }
+#settings .wifi-head .wifi-status { flex: 1; min-width: 0; font-size: 12px; color: var(--text-secondary); }
+#settings .wifi-rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; }
+#settings .wifi-rows .sm-field { width: 100%; }
+#settings .wifi-rows .col-head { font-size: 11.5px; color: var(--text-secondary); }
+#settings .sm-field.changed { border-color: var(--main); }
+#settings .wifi-sub { margin: 12px 0 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+#settings .wifi-ota { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+#settings .wifi-ota .sm-field { width: 100%; }
+#settings .settings-note { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
 </style>
 
 <h2>Settings</h2>
-<p class="sm-lede">Default open folders, the car measurements, and voltage smoothing. The Logger WiFi window edits the WiFi networks saved on the Big logger, and its passwords never come back to this PC.</p>
+<p class="sm-lede">One window: default open folders, the car, voltage smoothing and the Big logger's WiFi. Every saved network shows its name and password and can be changed in place, and so can the firmware update password.</p>
 
-<h3>Settings, as it opens</h3>
+<h3>Settings, logger connected</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:900px">
+<div class="sm-window" style="width:1200px">
   <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
@@ -30,53 +37,56 @@
     <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
       <p class="sm-heading">Default open folders</p>
       <div class="settings-folders">
-        <span class="sm-label">Castle log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">GPS log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Tune folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Data log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs">
-        <button class="sm-btn">Browse…</button>
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
+        </div>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Car</p>
-      <div class="settings-car">
-        <span class="sm-label">Front wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Rear wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Pinion (teeth)</span>
-        <input class="sm-field num" value="25">
-        <span class="sm-label">Spur (teeth)</span>
-        <input class="sm-field num" value="80">
-        <span class="sm-label">Transmission ratio</span>
-        <input class="sm-field num" value="1">
-        <span class="sm-label">FDR</span>
-        <input class="sm-field num" readonly value="3.20">
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over WiFi at 192.168.0.50</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" type="password" value="gumtree42"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Track WiFi"><input class="sm-field" type="password" value="pitlane2026"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Phone hotspot"><input class="sm-field" type="password" value="stewphone1"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="otapass9"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Voltage smoothing</p>
-      <div class="settings-smooth">
-        <span class="sm-check"><i></i>Smooth voltage trace</span>
-        <span class="sm-label">Window:</span>
-        <input class="sm-field win num" value="5">
-        <span class="sm-hint">An odd number from 3 to 15.</span>
-      </div>
-    </div>
   </div>
   <div class="sm-footer">
-    <button class="sm-btn">Logger WiFi…</button>
     <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
     <button class="sm-btn">Cancel</button>
     <button class="sm-btn primary">OK</button>
@@ -84,9 +94,9 @@
 </div>
 </div>
 
-<h3>Settings, Smooth voltage trace on</h3>
+<h3>Settings, passwords shown and one name changed</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:900px">
+<div class="sm-window" style="width:1200px">
   <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
@@ -94,53 +104,56 @@
     <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
       <p class="sm-heading">Default open folders</p>
       <div class="settings-folders">
-        <span class="sm-label">Castle log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">GPS log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Tune folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Data log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs">
-        <button class="sm-btn">Browse…</button>
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
+        </div>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Car</p>
-      <div class="settings-car">
-        <span class="sm-label">Front wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Rear wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Pinion (teeth)</span>
-        <input class="sm-field num" value="25">
-        <span class="sm-label">Spur (teeth)</span>
-        <input class="sm-field num" value="80">
-        <span class="sm-label">Transmission ratio</span>
-        <input class="sm-field num" value="1">
-        <span class="sm-label">FDR</span>
-        <input class="sm-field num" readonly value="3.20">
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over WiFi at 192.168.0.50</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" value="gumtree42"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field changed" value="Track WiFi 2"><input class="sm-field" value="pitlane2026"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Phone hotspot"><input class="sm-field" value="stewphone1"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" value="otapass9"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Voltage smoothing</p>
-      <div class="settings-smooth">
-        <span class="sm-check on"><i></i>Smooth voltage trace</span>
-        <span class="sm-label">Window:</span>
-        <input class="sm-field win num" value="7">
-        <span class="sm-hint">An odd number from 3 to 15.</span>
-      </div>
-    </div>
   </div>
   <div class="sm-footer">
-    <button class="sm-btn">Logger WiFi…</button>
     <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
     <button class="sm-btn">Cancel</button>
     <button class="sm-btn primary">OK</button>
@@ -148,205 +161,263 @@
 </div>
 </div>
 
-<h3>Logger WiFi, connecting</h3>
+<h3>Settings, looking for the logger</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>Looking for the Big logger on USB, then on WiFi…</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Looking for the Big logger on USB, then on WiFi…</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn disabled">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, not connected</h3>
+<h3>Settings, no logger found</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>No Big logger found. Plug it in by USB (car power off, red pin out), or have it on WiFi, then Refresh.</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">No Big logger found. Plug it in by USB (car power off, red pin out), or have it on WiFi, then Refresh.</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, connected</h3>
+<h3>Settings, lost the logger</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>Big logger over WiFi at 192.168.0.50.</div>
-      <div style="color:var(--text-secondary)">WiFi on Home WiFi, 192.168.0.50</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div>Home WiFi</div><div>Track WiFi</div><div>Phone hotspot</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password"><button class="sm-btn">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status"></span><button class="sm-btn tool">Refresh</button></div>
+        <div class="sm-banner" style="margin-bottom:8px"><b>Lost the logger</b><span>The logger closed the WiFi connection. Press Refresh.</span></div>
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password"><button class="sm-btn">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, failed</h3>
+<h3>Settings, logger on older firmware</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-banner"><b>Lost the logger</b><span>The logger closed the WiFi connection. Press Refresh.</span></div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over USB</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" readonly value="" placeholder="Not sent by this logger"><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Track WiFi"><input class="sm-field" readonly value="" placeholder="Not sent by this logger"><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="otapass9"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        <p class="sm-hint" style="margin:6px 0 0">This logger's firmware can't send passwords back. Update the logger to see them here. A new password typed here still saves.</p>
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
@@ -405,11 +476,12 @@
 
 <h3>Rules this screen follows</h3>
 <ul>
-  <li>One card per subject: folders, car, voltage smoothing.</li>
-  <li>Footer is Cancel, then the gold OK. The Logger WiFi button stays left.</li>
-  <li>Folder boxes are read-only fields with a Browse button.</li>
-  <li>The FDR is worked out from pinion, spur and ratio, and stays blank until they are set.</li>
-  <li>Logger WiFi keeps every state on the window: guidance as plain text, a lost logger as a red banner.</li>
-  <li>Logger WiFi warnings follow the notice pattern, with a gold Close.</li>
+  <li>Logger WiFi lives on the Settings window. There is no separate WiFi window and no button to open one.</li>
+  <li>Every saved network shows its name and password. Show and Hide swap the dots for the text. A name or password changed in place is outlined gold until OK.</li>
+  <li>OK saves the folders, car and smoothing, and sends any WiFi changes to the logger. Cancel throws them away.</li>
+  <li>The firmware update password shows and changes the same way, with its own Save.</li>
+  <li>With no logger found, the WiFi part stays on the window, greyed, with the reason on its top line and Refresh beside it.</li>
+  <li>Passwords on screen need logger firmware that sends them back. An older logger shows the names, with a line saying why the passwords are blank.</li>
+  <li>Footer is Cancel, then the gold OK.</li>
 </ul>
 </section>

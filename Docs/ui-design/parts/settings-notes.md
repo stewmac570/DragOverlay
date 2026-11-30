@@ -71,3 +71,14 @@ C# and where it appears in the mock-up.
 - The C# keeps the Window field always editable even when Smooth voltage trace is off; I left it editable in both states and only differ the tick and value. No option in the current code truly reveals extra fields, so state 2 is the smoothing toggle switched on.
 - No light/dark or follow-Windows setting is drawn because the C# has none (the app is dark-only, light theme out of scope in the UI spec).
 - The Settings validation message boxes (positive number / whole number) are listed but not drawn; they would use the same notice pattern as the Logger WiFi notices.
+
+## Round 2 (30 November 2026)
+
+- Logger WiFi moved onto the Settings window. The separate Logger WiFi
+  window and its "Logger WiFi…" button are gone.
+- Each saved network shows its name and password, with Show/Hide and Remove,
+  and can be edited in place. The firmware update password shows the same way.
+- Showing saved WiFi passwords needs the Big logger firmware to send them
+  back. Today `wifi list` returns names only, so rc-logger-wifi needs a new
+  read-back command. The app already keeps the firmware update password in
+  `ota.txt`, so that one can show without a firmware change.

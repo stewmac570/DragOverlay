@@ -128,12 +128,13 @@
 #logs .r-v { width: 56px; text-align: right; font-variant-numeric: tabular-nums; }
 #logs .r-head { color: var(--text-secondary); }
 #logs .r-sq { width: 10px; height: 10px; flex: none; border-radius: 2px; }
+#logs .download-menu { position: absolute; top: 8px; right: 128px; width: 300px; }
 #logs .view-menu { position: absolute; top: 8px; right: 12px; width: 240px; }
 </style>
 <h2>Logs</h2>
 <p class="sm-lede">The main workbench. Overlay up to three Castle logs and GPS logs on one time axis, focus a channel, and line runs up at launch.</p>
 <h3>Empty: no logs loaded</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool disabled">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip empty">Load Castle 1</span><span class="chip empty">Load Castle 2</span><span class="chip empty">Load Castle 3</span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">RPM</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Ripple</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Power Out</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Motor Temp</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">ESC Temp</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Motor Timing</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Acceleration</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool disabled">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip empty">Load Castle 1</span><span class="chip empty">Load Castle 2</span><span class="chip empty">Load Castle 3</span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">RPM</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Ripple</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Power Out</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Motor Temp</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">ESC Temp</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Motor Timing</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Acceleration</span><span class="v"></span><span class="v"></span><span class="v"></span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
 <rect x="0" y="0" width="846" height="424" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="82.2" y1="12" x2="82.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -166,7 +167,7 @@
 <text x="423.0" y="212.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="16" text-anchor="middle">Waiting for log...</text>
 </svg></div></div></div><div class="sm-status"><span class="dot"></span><b>No logs loaded</b><span class="right">Ready</span></div></div></div>
 <h3>Three Castle runs loaded</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool primary">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v">512.4</span><span class="v">588.9</span><span class="v">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v">512.4</span><span class="v">588.9</span><span class="v">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
 <rect x="0" y="0" width="846" height="424" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="82.2" y1="12" x2="82.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -211,7 +212,7 @@
 <text x="423.0" y="416.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
 </svg><div class="readout"><div class="r-time">0.850 s</div><div class="r-head"><span class="r-nm"></span><span class="r-v">run 1</span><span class="r-v">run 2</span><span class="r-v">run 3</span></div><div class="r-line"><span class="r-sq" style="background:var(--chart-series1)"></span><span class="r-nm">RPM</span><span class="r-v">58,250</span><span class="r-v">54,440</span><span class="r-v">50,310</span></div><div class="r-line"><span class="r-sq" style="background:var(--chart-series2)"></span><span class="r-nm">Throttle %</span><span class="r-v">100</span><span class="r-v">100</span><span class="r-v">100</span></div><div class="r-line"><span class="r-sq" style="background:var(--chart-series3)"></span><span class="r-nm">Voltage</span><span class="r-v">8.31</span><span class="r-v">8.44</span><span class="r-v">8.44</span></div><div class="r-line"><span class="r-sq" style="background:var(--chart-series4)"></span><span class="r-nm">Current</span><span class="r-v">512.4</span><span class="r-v">588.9</span><span class="r-v">446.2</span></div></div></div></div></div><div class="sm-status"><span class="dot"></span><b>3 Castle runs</b><span class="right">Ready</span></div></div></div>
 <h3>Channel list collapsed</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool primary">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer collapsed"><span class="vlabel">› CHANNELS</span></div><div class="chart-zone"><svg width="1216" height="424" viewBox="0 0 1216 424" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer collapsed"><span class="vlabel">› CHANNELS</span></div><div class="chart-zone"><svg width="1216" height="424" viewBox="0 0 1216 424" style="display:block">
 <rect x="0" y="0" width="1216" height="424" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="113.0" y1="12" x2="113.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -256,7 +257,7 @@
 <text x="608.0" y="416.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
 </svg></div></div></div><div class="sm-status"><span class="dot"></span><b>3 Castle runs</b><span class="right">Ready</span></div></div></div>
 <h3>Chart split into three panes</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool primary">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">2</span><span class="nm focus">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">3</span><span class="nm focus">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Current</span><span class="v dim">512.4</span><span class="v dim">588.9</span><span class="v dim">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><div class="panes"><svg width="846" height="130" viewBox="0 0 846 130" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">2</span><span class="nm focus">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">3</span><span class="nm focus">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Current</span><span class="v dim">512.4</span><span class="v dim">588.9</span><span class="v dim">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="bb on">1</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><div class="panes"><svg width="846" height="130" viewBox="0 0 846 130" style="display:block">
 <rect x="0" y="0" width="846" height="130" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="120" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="82.2" y1="12" x2="82.2" y2="120" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -329,7 +330,7 @@
 <text x="423.0" y="144.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
 </svg></div></div></div></div><div class="sm-status"><span class="dot"></span><b>3 Castle runs</b><span class="right">Ready</span></div></div></div>
 <h3>A log armed for alignment</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool primary">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip armed"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="al-bar"><span class="al-title">aligning: Castle 2026-11-28 run 2.csv</span><button class="sm-btn tool">auto</button><button class="sm-btn tool">&lt;&lt;</button><button class="sm-btn tool">&lt;</button><button class="sm-btn tool">&gt;</button><button class="sm-btn tool">&gt;&gt;</button><span class="al-offset">offset +0.020s</span><button class="sm-btn tool">reset</button><button class="sm-btn tool">X</button></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v">512.4</span><span class="v">588.9</span><span class="v">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip armed"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 3.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 1</span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="al-bar"><span class="al-title">aligning: Castle 2026-11-28 run 2.csv</span><button class="sm-btn tool">auto</button><button class="sm-btn tool">&lt;&lt;</button><button class="sm-btn tool">&lt;</button><button class="sm-btn tool">&gt;</button><button class="sm-btn tool">&gt;&gt;</button><span class="al-offset">offset +0.020s</span><button class="sm-btn tool">reset</button><button class="sm-btn tool">X</button></div><div class="sm-body dense"><div class="body"><div class="drawer"><div class="ch-title"><span>Channels</span><button class="sm-btn tool ch-collapse">‹</button></div><div class="ch-cols"><span class="grow">Value at cursor · run</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2"></line></svg> 1</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="6 4"></line></svg> 2</span><span class="rk"><svg width="22" height="9" style="display:inline-block;vertical-align:middle"><line x1="0" y1="4.5" x2="22" y2="4.5" style="stroke:var(--text-secondary)" stroke-width="2" stroke-dasharray="1 3"></line></svg> 3</span></div><div class="ch-group">▾ ESC (Castle) (10)</div><div class="ch-row focus"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb on">B</span><span class="bb">↕</span><span class="nm focus">RPM</span><span class="v">58,250</span><span class="v">54,440</span><span class="v">50,310</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Throttle %</span><span class="v">100</span><span class="v">100</span><span class="v">100</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Voltage</span><span class="v">8.31</span><span class="v">8.44</span><span class="v">8.44</span></div><div class="ch-row"><span class="sm-check on"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm">Current</span><span class="v">512.4</span><span class="v">588.9</span><span class="v">446.2</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series5)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Ripple</span><span class="v dim">0.38</span><span class="v dim">0.38</span><span class="v dim">0.35</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series6)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Power Out</span><span class="v dim">100</span><span class="v dim">100</span><span class="v dim">100</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series1)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Temp</span><span class="v dim">81</span><span class="v dim">86</span><span class="v dim">79</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series2)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">ESC Temp</span><span class="v dim">93</span><span class="v dim">97</span><span class="v dim">88</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series3)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Motor Timing</span><span class="v dim">73</span><span class="v dim">80</span><span class="v dim">66</span></div><div class="ch-row"><span class="sm-check"><i></i></span><span class="sw" style="background:var(--chart-series4)"></span><span class="bb">B</span><span class="bb">↕</span><span class="nm dim">Acceleration</span><span class="v dim">0.48</span><span class="v dim">0.41</span><span class="v dim">0.33</span></div><div class="ch-group">▸ GPS (RaceBox) (no log loaded)</div><div class="ch-group">▸ Mini Logger (no log loaded)</div></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
 <rect x="0" y="0" width="846" height="424" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="82.2" y1="12" x2="82.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -374,7 +375,7 @@
 <text x="423.0" y="416.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
 </svg></div></div></div><div class="sm-status"><span class="dot"></span><b>3 Castle runs</b><span class="right">Ready</span></div></div></div>
 <h3>View menu open</h3>
-<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">2 Castle runs · 1 GPS run</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><span class="sm-segment"><span class="on">Drag</span><span>Speed</span></span><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">✂ Auto trim: On</button><button class="sm-btn tool">⤓ Get Castle log</button><button class="sm-btn tool">⤓ From logger</button><button class="sm-btn tool">⤓ Auto load</button><span class="sep"></span><button class="sm-btn tool">Open project</button><button class="sm-btn tool primary">Save project</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip empty">Load Castle 3</span><span class="chip"><span class="eye">●</span><span class="tag">GPS</span><span class="name">RaceBox 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer collapsed"><span class="vlabel">› CHANNELS</span></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">2 Castle runs · 1 GPS run</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip empty">Load Castle 3</span><span class="chip"><span class="eye">●</span><span class="tag">GPS</span><span class="name">RaceBox 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer collapsed"><span class="vlabel">› CHANNELS</span></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
 <rect x="0" y="0" width="846" height="424" style="fill:var(--chart-background)"></rect>
 <line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
 <line x1="82.2" y1="12" x2="82.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
@@ -409,8 +410,46 @@
 <text x="832.0" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">2.50</text>
 <text x="423.0" y="416.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
 </svg><div class="sm-menu view-menu"><div class="on">✓ 1 pane</div><div>2 panes</div><div>3 panes</div><div>Panes by source (ESC, GPS, data log)</div><hr><div class="on">✓ RPM: 2 pole</div><div>RPM: 4 pole (halves the value)</div></div></div></div></div><div class="sm-status"><span class="dot"></span><b>2 Castle runs · 1 GPS run</b><span class="right">Ready</span></div></div></div>
+<h3>Download menu open</h3>
+<div class="dm-frame"><div class="sm-window"><div class="sm-titlebar">DragOverlay · Build 1.20</div><div class="sm-band"><img src="assets/stewmac-badge-128.png" alt="Stew Mac"><div class="sm-band-divider"></div><div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">2 Castle runs · 1 GPS run</div></div></div><div class="sm-lead-rule"></div><div class="sm-toolbar"><span class="tab on">Logs</span><span class="tab">Tune</span><span class="tab">TC</span><span class="sep"></span><div class="right"><button class="sm-btn tool">View ▾</button><button class="sm-btn tool">⤓ Download ▾</button><span class="sep"></span><button class="sm-btn tool">Open</button><button class="sm-btn tool primary">Save</button><button class="sm-btn tool">⚙</button></div></div><div class="runstrip"><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip"><span class="eye">●</span><span class="tag">ESC</span><span class="name">Castle 2026-11-28 run 2.csv</span><span class="x">×</span></span><span class="chip empty">Load Castle 3</span><span class="chip"><span class="eye">●</span><span class="tag">GPS</span><span class="name">RaceBox 2026-11-28 run 1.csv</span><span class="x">×</span></span><span class="chip empty">Load GPS 2</span><span class="chip empty">Load GPS 3</span><span class="chip empty">Load Data Log 1</span><span class="chip empty">Load Data Log 2</span><span class="chip empty">Load Data Log 3</span></div><div class="sm-body dense"><div class="body"><div class="drawer collapsed"><span class="vlabel">› CHANNELS</span></div><div class="chart-zone"><svg width="846" height="424" viewBox="0 0 846 424" style="display:block">
+<rect x="0" y="0" width="846" height="424" style="fill:var(--chart-background)"></rect>
+<line x1="14.0" y1="12" x2="14.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="82.2" y1="12" x2="82.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="150.3" y1="12" x2="150.3" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="218.5" y1="12" x2="218.5" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="286.7" y1="12" x2="286.7" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="354.8" y1="12" x2="354.8" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="423.0" y1="12" x2="423.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="491.2" y1="12" x2="491.2" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="559.3" y1="12" x2="559.3" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="627.5" y1="12" x2="627.5" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="695.7" y1="12" x2="695.7" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="763.8" y1="12" x2="763.8" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<line x1="832.0" y1="12" x2="832.0" y2="380" style="stroke:var(--chart-grid)" stroke-width="1"></line>
+<polyline points="14.0,380.0 27.6,380.0 41.3,380.0 54.9,380.0 68.5,380.0 82.2,380.0 95.8,380.0 109.4,380.0 123.1,380.0 136.7,380.0 150.3,380.0 164.0,305.8 177.6,246.7 191.2,199.6 204.9,162.1 218.5,132.2 232.1,108.4 245.8,89.4 259.4,74.3 273.0,62.3 286.7,52.7 300.3,45.0 313.9,38.9 327.6,34.1 341.2,30.2 354.8,27.1 368.5,24.7 382.1,22.7 395.7,21.2 409.4,19.9 423.0,18.9 436.6,18.2 450.3,17.5 463.9,17.0 477.5,16.6 491.2,16.3 504.8,16.1 518.4,15.9 532.1,15.7 545.7,15.6 559.3,15.5 573.0,15.4 586.6,15.3 600.2,15.3 613.9,15.2 627.5,15.2 641.1,15.2 654.8,15.1 668.4,15.1 682.0,15.1 695.7,15.1 709.3,15.1 722.9,15.1 736.6,15.1 750.2,15.1 763.8,15.1 777.5,15.1 791.1,15.1 804.7,15.1 818.4,15.1 832.0,15.1" style="stroke:var(--chart-series1)" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="1"></polyline>
+<polyline points="14.0,380.0 27.6,380.0 41.3,380.0 54.9,380.0 68.5,380.0 82.2,380.0 95.8,380.0 109.4,380.0 123.1,380.0 136.7,380.0 150.3,380.0 164.0,322.6 177.6,274.6 191.2,234.5 204.9,200.9 218.5,172.8 232.1,149.3 245.8,129.7 259.4,113.2 273.0,99.5 286.7,88.0 300.3,78.4 313.9,70.3 327.6,63.6 341.2,58.0 354.8,53.3 368.5,49.3 382.1,46.0 395.7,43.3 409.4,41.0 423.0,39.0 436.6,37.4 450.3,36.1 463.9,34.9 477.5,34.0 491.2,33.2 504.8,32.6 518.4,32.0 532.1,31.5 545.7,31.2 559.3,30.8 573.0,30.6 586.6,30.3 600.2,30.1 613.9,30.0 627.5,29.9 641.1,29.7 654.8,29.6 668.4,29.6 682.0,29.5 695.7,29.5 709.3,29.4 722.9,29.4 736.6,29.3 750.2,29.3 763.8,29.3 777.5,29.3 791.1,29.3 804.7,29.2 818.4,29.2 832.0,29.2" style="stroke:var(--chart-series1)" fill="none" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="1"></polyline>
+<polyline points="14.0,380.0 27.6,380.0 41.3,380.0 54.9,380.0 68.5,380.0 82.2,380.0 95.8,380.0 109.4,380.0 123.1,380.0 136.7,380.0 150.3,380.0 164.0,339.9 177.6,306.0 191.2,277.3 204.9,253.0 218.5,232.5 232.1,215.1 245.8,200.3 259.4,187.8 273.0,177.3 286.7,168.3 300.3,160.8 313.9,154.4 327.6,148.9 341.2,144.4 354.8,140.5 368.5,137.2 382.1,134.4 395.7,132.0 409.4,130.1 423.0,128.4 436.6,126.9 450.3,125.7 463.9,124.7 477.5,123.8 491.2,123.1 504.8,122.5 518.4,122.0 532.1,121.5 545.7,121.1 559.3,120.8 573.0,120.5 586.6,120.3 600.2,120.1 613.9,120.0 627.5,119.8 641.1,119.7 654.8,119.6 668.4,119.5 682.0,119.4 695.7,119.4 709.3,119.3 722.9,119.3 736.6,119.3 750.2,119.2 763.8,119.2 777.5,119.2 791.1,119.2 804.7,119.1 818.4,119.1 832.0,119.1" style="stroke:var(--chart-series5)" fill="none" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.9"></polyline>
+<line x1="382.1" y1="12" x2="382.1" y2="380" style="stroke:var(--chart-cursor)" stroke-width="1.5" stroke-dasharray="4 4"></line>
+<line x1="14" y1="380.0" x2="832.0" y2="380.0" style="stroke:var(--chart-axis)" stroke-width="1"></line>
+<text x="14.0" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">-0.50</text>
+<text x="82.2" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">-0.25</text>
+<text x="150.3" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">0.00</text>
+<text x="218.5" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">0.25</text>
+<text x="286.7" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">0.50</text>
+<text x="354.8" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">0.75</text>
+<text x="423.0" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">1.00</text>
+<text x="491.2" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">1.25</text>
+<text x="559.3" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">1.50</text>
+<text x="627.5" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">1.75</text>
+<text x="695.7" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">2.00</text>
+<text x="763.8" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">2.25</text>
+<text x="832.0" y="396.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">2.50</text>
+<text x="423.0" y="416.0" style="fill:var(--chart-text)" font-family="var(--font-reading)" font-size="11" text-anchor="middle">Time (s)</text>
+</svg><div class="sm-menu download-menu"><div class="on">⤓ Auto load: newest log, tune and RaceBox</div><hr><div>Castle ESC, through the Castle Link</div><div>RaceBox</div><div>Logger: Mini, Big or TC, over USB or WiFi</div></div></div></div></div><div class="sm-status"><span class="dot"></span><b>2 Castle runs · 1 GPS run</b><span class="right">Ready</span></div></div></div>
 <h3>Rules this screen follows</h3>
 <ul>
+<li>The top bar keeps four buttons and the gear: View, Download, Open and Save. Download asks which device: Castle ESC, RaceBox or logger, with Auto load first. Drag and Speed are gone.</li>
+<li>Logs load in full. Trim from the chart's right-click menu: Auto trim (0.5 s before launch to 2.5 s after), or remove data before or after the click by hand.</li>
 <li>The plot is the hero. It keeps the largest fixed area and absorbs any resize.</li>
 <li>Chrome is transient. The alignment bar appears only while a run is armed, and the channel list collapses to a thin strip.</li>
 <li>One channel is focused and loud, the rest are dim context. RPM is the focused channel in these drawings.</li>
@@ -425,7 +464,8 @@
   #tune .sm-lead-rule { flex: none; }
   #tune .tab { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; font-size: 12px; color: var(--text-secondary); border-bottom: 3px solid transparent; cursor: pointer; }
   #tune .tab.on { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--main); }
-  #tune .tune-body { display:grid; grid-template-columns:1fr 520px; gap:8px; align-items:stretch; }
+  #tune .sm-window { display:flex; flex-direction:column; }
+  #tune .tune-body { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); display:grid; grid-template-columns:1fr 520px; gap:8px; align-items:stretch; }
   #tune .tune-left { display:flex; flex-direction:column; gap:8px; min-width:0; }
   #tune .tune-bar { display:flex; align-items:center; gap:12px; min-height:24px; flex:none; }
   #tune .tune-title { font-weight:600; font-size:13px; }
@@ -451,12 +491,15 @@
   #tune .tune-emptystate { padding:22px 20px; color:var(--text-secondary); display:flex; flex-direction:column; align-items:flex-start; gap:14px; }
   #tune .tune-emptystate p { margin:0; max-width:520px; }
   #tune .tune-curves { display:flex; flex-direction:column; gap:8px; min-width:0; }
-  #tune .tune-curve { display:flex; flex-direction:column; flex:1; min-height:0; }
+  #tune .tune-curve { display:flex; flex-direction:column; flex:1 1 0; min-height:0; }
   #tune .tune-curve-head { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
   #tune .tune-curve-head .sm-heading { margin-bottom:4px; }
   #tune .tune-chart { flex:1; min-height:0; }
   #tune .tune-chart svg { width:100%; height:100%; display:block; }
   #tune .tune-chart-empty { display:flex; align-items:center; justify-content:center; background:var(--chart-background); border:1px solid var(--chart-grid); border-radius:4px; color:var(--chart-text); font-size:12px; }
+  #tune .tune-folded { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; flex:none; font-size:12px; color:var(--text-secondary); }
+  #tune .tune-fold { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border:1px solid var(--field-border); border-radius:4px; background:var(--card-background); color:var(--text-primary); cursor:pointer; }
+  #tune .tune-fold .sm-pill { margin:0; }
 </style>
 
 <h2>Tune</h2>
@@ -475,8 +518,8 @@
     <div class="sm-toolbar">
       <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
       <div class="right">
-        <button class="sm-btn tool">Open project</button>
-        <button class="sm-btn tool primary disabled">Save project</button>
+        <button class="sm-btn tool">Open</button>
+        <button class="sm-btn tool primary disabled">Save</button>
         <button class="sm-btn tool" title="Settings">⚙</button>
       </div>
     </div>
@@ -521,8 +564,8 @@
     <div class="sm-toolbar">
       <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
       <div class="right">
-        <button class="sm-btn tool">Open project</button>
-        <button class="sm-btn tool primary">Save project</button>
+        <button class="sm-btn tool">Open</button>
+        <button class="sm-btn tool primary">Save</button>
         <button class="sm-btn tool" title="Settings">⚙</button>
       </div>
     </div>
@@ -530,8 +573,14 @@
       <div class="tune-left">
         <div class="tune-bar">
           <span class="tune-title">Tune comparison</span>
-          <span class="sm-pill warn">8 settings differ</span>
+          <span class="sm-pill warn">9 settings differ</span>
           <span class="sm-check"><i></i>Show only differences</span>
+        </div>
+        <div class="tune-folded">
+          <span>Folded, not used for tuning:</span>
+          <span class="tune-fold">▸ Power and throttle</span>
+          <span class="tune-fold">▸ Brake <span class="sm-pill warn">1 differs</span></span>
+          <span class="tune-fold">▸ Device</span>
         </div>
         <div class="tune-tablewrap">
           <table class="tune-table">
@@ -575,6 +624,157 @@
             <tr class="tune-diff"><td class="tune-setting">● Boost timing</td><td class="tune-value">0 deg</td><td class="tune-value tune-chg">10 deg</td><td class="tune-value tune-chg">10 deg</td></tr>
             <tr class="tune-diff"><td class="tune-setting">● Boost end RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value tune-chg">25000 RPM</td></tr>
             <tr class="tune-diff"><td class="tune-setting">● Boost end throttle</td><td class="tune-value">20%</td><td class="tune-value tune-chg">100%</td><td class="tune-value">20%</td></tr>
+          
+            <tr class="tune-group"><td colspan="4">▾ Turbo</td></tr>
+            <tr><td class="tune-setting">Turbo on</td><td class="tune-value">YES</td><td class="tune-value">YES</td><td class="tune-value">YES</td></tr>
+            <tr><td class="tune-setting">Turbo timing</td><td class="tune-value">32 deg</td><td class="tune-value">32 deg</td><td class="tune-value">32 deg</td></tr>
+            <tr><td class="tune-setting">Turbo activation throttle</td><td class="tune-value">100%</td><td class="tune-value">100%</td><td class="tune-value">100%</td></tr>
+            <tr><td class="tune-setting">Turbo ramp up (deg/s)</td><td class="tune-value">50</td><td class="tune-value">50</td><td class="tune-value">50</td></tr>
+            <tr><td class="tune-setting">Turbo ramp down (deg/s)</td><td class="tune-value">50</td><td class="tune-value">50</td><td class="tune-value">50</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="tune-curves">
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Throttle curve</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Throttle curve for three runs">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2"/>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="7 5"/>
+              <polyline points="46,214 104,210.2 162,198.8 220,179.8 278,153.2 336,119 394,88.6 452,63.9 510,44.9 568,31.6 626,24" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+              <text x="620" y="206" text-anchor="end" font-size="11" fill="var(--chart-text)">same in all 3 tunes</text>
+            </svg>
+          </div>
+        </div>
+        <div class="sm-panel tune-curve">
+          <div class="tune-curve-head"><p class="sm-heading">Boost by throttle</p><button class="sm-link">⤢ Enlarge</button></div>
+          <div class="sm-hint">Faded = boost off in that tune.</div>
+          <div class="tune-chart">
+            <svg viewBox="0 0 640 240" preserveAspectRatio="none" role="img" aria-label="Boost by throttle curve for three runs">
+              <line x1="191" y1="24" x2="191" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="336" y1="24" x2="336" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="481" y1="24" x2="481" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="626" y1="24" x2="626" y2="214" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="166.5" x2="626" y2="166.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="119" x2="626" y2="119" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="71.5" x2="626" y2="71.5" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="24" x2="626" y2="24" stroke="var(--chart-grid)"/>
+              <line x1="46" y1="214" x2="626" y2="214" stroke="var(--chart-axis)"/>
+              <line x1="46" y1="24" x2="46" y2="214" stroke="var(--chart-axis)"/>
+              <text x="46" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="191" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="336" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="481" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="626" y="228" text-anchor="middle" font-size="10" fill="var(--chart-text)">100</text>
+              <text x="40" y="217" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+              <text x="40" y="169.5" text-anchor="end" font-size="10" fill="var(--chart-text)">25</text>
+              <text x="40" y="122" text-anchor="end" font-size="10" fill="var(--chart-text)">50</text>
+              <text x="40" y="74.5" text-anchor="end" font-size="10" fill="var(--chart-text)">75</text>
+              <text x="40" y="27" text-anchor="end" font-size="10" fill="var(--chart-text)">100</text>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 510,214 521.6,195 539,128.5 556.4,77.2 568,58.2 585.4,37.3 597,29.7 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" opacity="0.32"/>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 510,214 521.6,195 539,128.5 556.4,77.2 568,58.2 585.4,37.3 597,29.7 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" stroke-dasharray="7 5"/>
+              <polyline points="46,214 162,214 278,214 394,214 481,214 539,214 568,214 579.6,166.5 591.2,100 602.8,58.2 614.4,35.4 626,24" fill="none" stroke="var(--chart-series2)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3>Only differences shown, Brake opened</h3>
+<div class="dm-frame">
+  <div class="sm-window" style="width:1280px;height:672px">
+    <div class="sm-titlebar">DragOverlay · Build 1.20</div>
+    <div class="sm-band">
+      <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+      <div class="sm-band-divider"></div>
+      <div><div class="sm-band-title">DragOverlay</div><div class="sm-band-identity">3 Castle runs</div></div>
+    </div>
+    <div class="sm-lead-rule"></div>
+    <div class="sm-toolbar">
+      <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
+      <div class="right">
+        <button class="sm-btn tool">Open</button>
+        <button class="sm-btn tool primary">Save</button>
+        <button class="sm-btn tool" title="Settings">⚙</button>
+      </div>
+    </div>
+    <div class="sm-body dense tune-body">
+      <div class="tune-left">
+        <div class="tune-bar">
+          <span class="tune-title">Tune comparison</span>
+          <span class="sm-pill warn">9 settings differ</span>
+          <span class="sm-check on"><i></i>Show only differences</span>
+        </div>
+        
+        <div class="tune-folded">
+          <span>Folded, not used for tuning:</span>
+          <span class="tune-fold">▸ Power and throttle</span>
+          
+          <span class="tune-fold">▸ Device</span>
+        </div>
+        <div class="tune-tablewrap">
+          <table class="tune-table">
+            <tr class="tune-headrow">
+              <th class="tune-th">Setting</th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2"/></svg>
+                  <span class="tune-run-title">Run 1</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 1.csv<br>yeti tune.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="7 5"/></svg>
+                  <span class="tune-run-title">Run 2</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 2.csv<br>boost by throttle.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+              <th class="tune-run">
+                <div class="tune-run-top">
+                  <svg width="28" height="10" aria-hidden="true"><line x1="0" y1="5" x2="28" y2="5" stroke="var(--text-primary)" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/></svg>
+                  <span class="tune-run-title">Run 3</span>
+                </div>
+                <div class="tune-run-files">Castle 2026-11-28 run 3.csv<br>boost by rpm.dat</div>
+                <button class="sm-btn small tune-attach">Change tune…</button>
+              </th>
+            </tr>
+            <tr class="tune-group"><td colspan="4">▾ Radio throttle speed (typed in, saved with the project)</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 1 position</td><td class="tune-value"><span class="tune-field">30%</span></td><td class="tune-value"><span class="tune-field">30%</span></td><td class="tune-value"><span class="tune-field tune-chg">25%</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 1 speed</td><td class="tune-value"><span class="tune-field">60%</span></td><td class="tune-value"><span class="tune-field tune-chg">50%</span></td><td class="tune-value"><span class="tune-field tune-chg">50%</span></td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Point 2 speed</td><td class="tune-value"><span class="tune-field">80%</span></td><td class="tune-value"><span class="tune-field">80%</span></td><td class="tune-value"><span class="tune-field tune-chg">90%</span></td></tr>
+            <tr class="tune-group"><td colspan="4">▾ Boost</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost on</td><td class="tune-value">NO</td><td class="tune-value tune-chg">YES</td><td class="tune-value tune-chg">YES</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost mode</td><td class="tune-value">RPM Based Boost</td><td class="tune-value tune-chg">Throttle Percentage Based Boost</td><td class="tune-value">RPM Based Boost</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost timing</td><td class="tune-value">0 deg</td><td class="tune-value tune-chg">10 deg</td><td class="tune-value tune-chg">10 deg</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost end RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value">2000 RPM</td><td class="tune-value tune-chg">25000 RPM</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Boost end throttle</td><td class="tune-value">20%</td><td class="tune-value tune-chg">100%</td><td class="tune-value">20%</td></tr>
+            <tr class="tune-group"><td colspan="4">▾ Brake</td></tr>
+            <tr class="tune-diff"><td class="tune-setting">● Reverse type</td><td class="tune-value">Without Reverse</td><td class="tune-value tune-chg">With Reverse</td><td class="tune-value">Without Reverse</td></tr>
           </table>
         </div>
       </div>
@@ -698,8 +898,8 @@
     <div class="sm-toolbar">
       <span class="tab">Logs</span><span class="tab on">Tune</span><span class="tab">TC</span><span class="sep"></span>
       <div class="right">
-        <button class="sm-btn tool">Open project</button>
-        <button class="sm-btn tool primary">Save project</button>
+        <button class="sm-btn tool">Open</button>
+        <button class="sm-btn tool primary">Save</button>
         <button class="sm-btn tool" title="Settings">⚙</button>
       </div>
     </div>
@@ -709,6 +909,13 @@
           <span class="tune-title">Tune comparison</span>
           <span class="sm-pill warn">3 settings differ</span>
           <span class="sm-check"><i></i>Show only differences</span>
+        </div>
+        
+        <div class="tune-folded">
+          <span>Folded, not used for tuning:</span>
+          <span class="tune-fold">▸ Power and throttle</span>
+          <span class="tune-fold">▸ Brake</span>
+          <span class="tune-fold">▸ Device</span>
         </div>
         <div class="tune-tablewrap">
           <table class="tune-table">
@@ -816,13 +1023,16 @@
 
 <h3>Rules this screen follows</h3>
 <ul>
+  <li>The groups used for tuning sit open at the top: radio throttle speed, boost and turbo. The throttle and boost curves sit beside them.</li>
+  <li>Power and throttle, Brake and Device start folded in a strip under the table. A folded group that differs between runs shows an amber "differs" count, so nothing that changed is hidden.</li>
+  <li>Opening a folded group puts it back in the table. The choice is kept across restarts.</li>
   <li>Header band, badge, gold buttons and card layout come from the Stew Mac design system.</li>
   <li>Run 1 is solid, Run 2 dashed, Run 3 dotted, in every curve and in each column header.</li>
   <li>The throttle curve is gold and the boost curve is teal, from the chart series colours.</li>
   <li>A row where runs differ is amber, and the value that changed from Run 1 is amber and bold.</li>
   <li>A run with no tune shows an empty value column and an Attach tune button, never a dash placeholder.</li>
   <li>A faded boost curve means boost is off in that tune.</li>
-  <li>The table scrolls; only the Radio and Boost groups are drawn here to show the pattern.</li>
+  <li>The table scrolls inside its box when the open groups are taller than the window.</li>
 </ul>
 </section>
 
@@ -853,10 +1063,11 @@
   #tc .tc-points { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); overflow: hidden; }
   #tc .tc-points .gridwrap { flex: 1; overflow: hidden; padding: 6px; }
   #tc .tc-points .ptbtns { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--divider); }
-  #tc .tc-bottom { display: flex; flex-direction: column; gap: 8px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-card); padding: 10px 12px; }
-  #tc .tc-bottom .actions { display: flex; gap: 6px; }
-  #tc .tc-bottom .status { flex: 1; min-height: 74px; font: 12px var(--font-data); color: var(--text-primary); background: var(--panel-muted); border: 1px solid var(--field-border); border-radius: var(--r-control); padding: 6px 8px; white-space: pre-wrap; overflow: hidden; }
-  #tc .tc-legend { position: absolute; top: 8px; left: 8px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-control); padding: 5px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+  #tc .tc-logger { display: flex; gap: 6px; margin-left: auto; padding-left: 10px; border-left: 1px solid var(--divider); }
+  #tc .tc-launch { display: flex; gap: 16px; align-items: baseline; }
+  #tc .tc-launch .txt { flex: 1; min-width: 0; }
+  #tc .tc-msg { flex: none; color: var(--text-primary); }
+  #tc .tc-legend { position: absolute; top: 8px; left: 80px; background: var(--card-background); border: 1px solid var(--divider); border-radius: var(--r-control); padding: 5px 8px; display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
   #tc .tc-legend i { width: 12px; height: 3px; border-radius: 1px; display: inline-block; margin-right: 6px; vertical-align: middle; }
   #tc .tc-readout { position: absolute; background: var(--panel-muted); border: 1px solid var(--field-border); border-radius: var(--r-control); padding: 6px 8px; font: 11px var(--font-data); }
   #tc .tc-readout b { display: block; color: var(--chart-cursor); font-weight: 700; margin-bottom: 2px; }
@@ -866,7 +1077,7 @@
 </style>
 
 <h2>TC (traction control)</h2>
-<p class="sm-lede">The TC tab builds an RPM-against-time curve from a run, then sends it to the TC logger over USB. The plot is the hero; the logger controls sit in a strip at the bottom.</p>
+<p class="sm-lede">The TC tab builds an RPM-against-time curve from a run, then sends it to the TC logger over USB. The plot is the hero. The logger buttons sit at the right of the controls row, and the logger's answer is one line under it.</p>
 
 <h3>Empty</h3>
 <div class="dm-frame">
@@ -882,8 +1093,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool">View ▾</button>
-      <button class="sm-btn tool">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool">⚙</button>
     </div>
   </div>
@@ -896,34 +1107,35 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%"></div>
       <button class="sm-btn tool disabled">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Click Load log… to open a Castle or data log.</div>
+    <div class="tc-launch"><span class="txt">Click Load log… to open a Castle or data log.</span><span class="tc-msg">Logger not read yet.</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
         </div>
         <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
@@ -937,10 +1149,6 @@
         </div>
         <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
       </div>
-    </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
-      <div class="status">Read logger shows its TC state and settings here.</div>
     </div>
   </div>
 </div>
@@ -960,8 +1168,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool">View ▾</button>
-      <button class="sm-btn tool">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool">⚙</button>
     </div>
   </div>
@@ -974,35 +1182,36 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%"></div>
       <button class="sm-btn tool disabled">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Right-click the chart to trim the log.</div>
+    <div class="tc-launch"><span class="txt">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Right-click the chart to trim the log.</span><span class="tc-msg">Enter a margin and curve end, then Make curve.</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <polyline points="60,289.2 150,251.4 240,198.0 330,144.7 420,104.7 510,73.4 600,55.8 690,46.9 780,44.5" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
           <div class="tc-legend"><span><i style="background:var(--chart-series4)"></i>Run RPM</span></div>
         </div>
@@ -1017,10 +1226,6 @@
         </div>
         <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
       </div>
-    </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
-      <div class="status">Loaded Castle 2026-11-28 run 3.csv. Enter a margin and curve end, then Make curve.</div>
     </div>
   </div>
 </div>
@@ -1040,8 +1245,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool">View ▾</button>
-      <button class="sm-btn tool">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool">⚙</button>
     </div>
   </div>
@@ -1054,46 +1259,47 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4"></div>
       <button class="sm-btn tool">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-launch"><span class="txt">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</span><span class="tc-msg">Hard curve made: 8 points.</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
-            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
-            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
-            <circle cx="60" cy="143.0" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="150" cy="124.2" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="240" cy="97.6" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="330" cy="71.0" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="420" cy="51.1" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="510" cy="35.6" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="600" cy="26.8" r="3.5" fill="var(--chart-series2)"/>
-            <circle cx="690" cy="22.3" r="3.5" fill="var(--chart-series2)"/>
-            <line x1="510" y1="11.2" x2="510" y2="155.2" stroke="var(--chart-cursor)" stroke-width="1" stroke-dasharray="4 4"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <polyline points="60,289.2 150,251.4 240,198.0 330,144.7 420,104.7 510,73.4 600,55.8 690,46.9 780,44.5" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,284.7 150,246.8 240,193.6 330,140.2 420,100.3 510,69.2 600,51.3 690,42.5" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,275.7 150,238.0 240,184.6 330,131.2 420,91.3 510,60.2 600,42.5 690,33.5" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <circle cx="60" cy="275.7" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="150" cy="238.0" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="240" cy="184.6" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="330" cy="131.2" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="420" cy="91.3" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="510" cy="60.2" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="600" cy="42.5" r="3.5" fill="var(--chart-series2)"/>
+            <circle cx="690" cy="33.5" r="3.5" fill="var(--chart-series2)"/>
+            <line x1="510" y1="11.2" x2="510" y2="300.2" stroke="var(--chart-cursor)" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
           <div class="tc-legend">
             <span><i style="background:var(--chart-series4)"></i>Run RPM</span>
@@ -1126,10 +1332,6 @@
         <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool">Delete row</button></div>
       </div>
     </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
-      <div class="status">Hard curve made: 8 points. Edit the list before sending if needed.</div>
-    </div>
   </div>
 </div>
 </div>
@@ -1148,8 +1350,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool disabled">View ▾</button>
-      <button class="sm-btn tool disabled">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool disabled">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool disabled">⚙</button>
     </div>
   </div>
@@ -1162,37 +1364,38 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4" readonly></div>
       <button class="sm-btn tool disabled">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-launch"><span class="txt">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</span><span class="tc-msg">Looking for the Mini Logger…</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
-            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
-            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <polyline points="60,289.2 150,251.4 240,198.0 330,144.7 420,104.7 510,73.4 600,55.8 690,46.9 780,44.5" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,284.7 150,246.8 240,193.6 330,140.2 420,100.3 510,69.2 600,51.3 690,42.5" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,275.7 150,238.0 240,184.6 330,131.2 420,91.3 510,60.2 600,42.5 690,33.5" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
         </div>
         <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool disabled">Fit</button></div>
@@ -1213,10 +1416,6 @@
         </div>
         <div class="ptbtns"><button class="sm-btn tool disabled">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
       </div>
-    </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></div>
-      <div class="status">Looking for the Mini Logger…</div>
     </div>
   </div>
 </div>
@@ -1236,8 +1435,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool disabled">View ▾</button>
-      <button class="sm-btn tool disabled">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool disabled">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool disabled">⚙</button>
     </div>
   </div>
@@ -1250,37 +1449,38 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4" readonly></div>
       <button class="sm-btn tool disabled">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-launch"><span class="txt">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</span><span class="tc-msg">Sending curves to logger…</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
-            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
-            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <polyline points="60,289.2 150,251.4 240,198.0 330,144.7 420,104.7 510,73.4 600,55.8 690,46.9 780,44.5" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,284.7 150,246.8 240,193.6 330,140.2 420,100.3 510,69.2 600,51.3 690,42.5" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,275.7 150,238.0 240,184.6 330,131.2 420,91.3 510,60.2 600,42.5 690,33.5" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
         </div>
         <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool disabled">Fit</button></div>
@@ -1302,10 +1502,6 @@
         <div class="ptbtns"><button class="sm-btn tool disabled">Add point</button><button class="sm-btn tool disabled">Delete row</button></div>
       </div>
     </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool disabled">Read logger</button><button class="sm-btn tool primary disabled">Send to logger</button><button class="sm-btn tool disabled">Clear logger curve</button></div>
-      <div class="status">Sending curves to logger…</div>
-    </div>
   </div>
 </div>
 </div>
@@ -1324,8 +1520,8 @@
     <span class="tab">Logs</span><span class="tab">Tune</span><span class="tab on">TC</span><span class="sep"></span>
     <div class="right">
       <button class="sm-btn tool">View ▾</button>
-      <button class="sm-btn tool">Open project</button>
-      <button class="sm-btn tool disabled">Save project</button>
+      <button class="sm-btn tool">Open</button>
+      <button class="sm-btn tool disabled">Save</button>
       <button class="sm-btn tool">⚙</button>
     </div>
   </div>
@@ -1338,37 +1534,38 @@
       <div class="tc-field" style="width:74px"><span class="lbl">Unit</span><span class="sm-combo">RPM</span></div>
       <div class="tc-field" style="width:95px"><span class="lbl">Curve end (s)</span><input class="sm-field" style="width:100%" value="1.4"></div>
       <button class="sm-btn tool">Make curve</button>
+      <span class="tc-logger"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></span>
     </div>
-    <div class="tc-launch">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</div>
+    <div class="tc-launch"><span class="txt">Time zero: 1600 µs using Castle run defaults (median rest 1520, full rest + 400, launch 20%). Castle RPM: 2-pole (as logged).</span><span class="tc-msg">Logger: TC disarmed · hard curve 24 points · soft curve 18 points</span></div>
     <div class="tc-split">
       <div class="tc-chart">
         <div class="plot">
-          <svg viewBox="0 0 800 180" preserveAspectRatio="xMidYMid meet">
-            <rect x="0" y="0.0" width="800" height="180.0" fill="var(--chart-background)"/>
-            <line x1="60" y1="110.9" x2="780" y2="110.9" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="66.7" x2="780" y2="66.7" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="22.3" x2="780" y2="22.3" stroke="var(--chart-grid)"/>
-            <line x1="240" y1="11.2" x2="240" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="420" y1="11.2" x2="420" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="600" y1="11.2" x2="600" y2="155.2" stroke="var(--chart-grid)"/>
-            <line x1="60" y1="11.2" x2="60" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="780" y1="11.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
-            <line x1="60" y1="155.2" x2="780" y2="155.2" stroke="var(--chart-axis)"/>
+          <svg viewBox="0 0 800 325" preserveAspectRatio="xMidYMid meet">
+            <rect x="0" y="0.0" width="800" height="325" fill="var(--chart-background)"/>
+            <line x1="60" y1="211.3" x2="780" y2="211.3" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="122.6" x2="780" y2="122.6" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="33.5" x2="780" y2="33.5" stroke="var(--chart-grid)"/>
+            <line x1="240" y1="11.2" x2="240" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="420" y1="11.2" x2="420" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="600" y1="11.2" x2="600" y2="300.2" stroke="var(--chart-grid)"/>
+            <line x1="60" y1="11.2" x2="60" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="780" y1="11.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
+            <line x1="60" y1="300.2" x2="780" y2="300.2" stroke="var(--chart-axis)"/>
             <line x1="60" y1="11.2" x2="780" y2="11.2" stroke="var(--chart-axis)"/>
-            <polyline points="60,149.7 150,130.9 240,104.3 330,77.7 420,57.8 510,42.2 600,33.4 690,29.0 780,27.8" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
-            <polyline points="60,147.5 150,128.6 240,102.1 330,75.5 420,55.6 510,40.1 600,31.2 690,26.8" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
-            <polyline points="60,143.0 150,124.2 240,97.6 330,71.0 420,51.1 510,35.6 600,26.8 690,22.3" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
-            <text x="54" y="157.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="54" y="113.1" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
-            <text x="54" y="68.6" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
-            <text x="54" y="24.2" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
-            <text x="60" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
-            <text x="240" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
-            <text x="420" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
-            <text x="600" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
-            <text x="780" y="164.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
-            <text x="18" y="83.2" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 83.2)">Motor RPM</text>
-            <text x="420" y="176.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
+            <polyline points="60,289.2 150,251.4 240,198.0 330,144.7 420,104.7 510,73.4 600,55.8 690,46.9 780,44.5" fill="none" stroke="var(--chart-series4)" stroke-width="1.5"/>
+            <polyline points="60,284.7 150,246.8 240,193.6 330,140.2 420,100.3 510,69.2 600,51.3 690,42.5" fill="none" stroke="var(--chart-series1)" stroke-width="2" stroke-dasharray="5 4"/>
+            <polyline points="60,275.7 150,238.0 240,184.6 330,131.2 420,91.3 510,60.2 600,42.5 690,33.5" fill="none" stroke="var(--chart-series2)" stroke-width="2.5"/>
+            <text x="54" y="302.5" text-anchor="end" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="54" y="215.7" text-anchor="end" font-size="10" fill="var(--chart-text)">20k</text>
+            <text x="54" y="126.4" text-anchor="end" font-size="10" fill="var(--chart-text)">40k</text>
+            <text x="54" y="37.3" text-anchor="end" font-size="10" fill="var(--chart-text)">60k</text>
+            <text x="60" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0</text>
+            <text x="240" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.4</text>
+            <text x="420" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">0.8</text>
+            <text x="600" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.2</text>
+            <text x="780" y="309.2" text-anchor="middle" font-size="10" fill="var(--chart-text)">1.6</text>
+            <text x="18" y="155.7" text-anchor="middle" font-size="11" fill="var(--chart-text)" transform="rotate(-90 18 155.7)">Motor RPM</text>
+            <text x="420" y="321.6" text-anchor="middle" font-size="11" fill="var(--chart-text)">Time from curve start (s)</text>
           </svg>
         </div>
         <div class="foot"><span class="hint">Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it</span><button class="sm-btn tool">Fit</button></div>
@@ -1390,15 +1587,6 @@
         <div class="ptbtns"><button class="sm-btn tool">Add point</button><button class="sm-btn tool">Delete row</button></div>
       </div>
     </div>
-    <div class="tc-bottom">
-      <div class="actions"><button class="sm-btn tool">Read logger</button><button class="sm-btn tool primary">Send to logger</button><button class="sm-btn tool">Clear logger curve</button></div>
-      <div class="status">Loaded the logger's curves: hard 24 points, soft 18 points.
-
-TC DISARMED | in 1520 us | out 0 us | rpm 0 | hard curve 24 points | soft curve 18 points
-neutral 1520 us | full 1920 us | brake 1000 us
-  neutralUs 1520  fullUs 1920  brakeUs 1000  launchPct 20  nearRpm 1500
-firmware tc_logger 2026-11-28 14:03</div>
-    </div>
   </div>
 </div>
 </div>
@@ -1411,9 +1599,11 @@ firmware tc_logger 2026-11-28 14:03</div>
   </div>
 </div>
 
-<h3>Chart trim menu (right-click the chart)</h3>
+<h3>Chart trim menu (right-click the chart, Logs and TC)</h3>
 <div class="dm-frame">
-  <div class="sm-menu" style="width:240px">
+  <div class="sm-menu" style="width:300px">
+    <div>Auto trim: 0.5 s before launch to 2.5 s after</div>
+    <hr>
     <div>Remove data before here</div>
     <div>Remove data after here</div>
     <hr>
@@ -1611,7 +1801,8 @@ firmware tc_logger 2026-11-28 14:03</div>
 
 <h3>Rules this screen follows</h3>
 <ul>
-  <li>The plot is the hero: the chart fills the middle and every control sits in a thin strip above or below it.</li>
+  <li>The plot is the hero: the chart and points list fill everything under the controls row.</li>
+  <li>No logger box. Read logger, Send to logger and Clear logger curve sit at the right of the controls row, and the latest message is one line under it. The raw logger dump goes to the debug log, not the screen.</li>
   <li>Send to logger is the one gold button. Make curve and Save project stay plain; the current build paints them accent.</li>
   <li>Warnings use the amber notice, failures use the red notice, and the two yes-or-no questions use the decision pattern.</li>
   <li>Curve colours: Run RPM is copper, the hard curve is teal, the soft curve is gold, and the cursor is gold.</li>
@@ -1624,29 +1815,36 @@ firmware tc_logger 2026-11-28 14:03</div>
 
 <section class="dm-section" id="settings">
 <style>
-#settings .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
-#settings .two-col > :first-child, #settings .two-col > p { grid-column: 1 / -1; }
+#settings .settings-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+#settings .settings-grid > .wide { grid-column: 1 / -1; }
+#settings .settings-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 #settings .sm-footer { flex-wrap: wrap; }
-#settings .settings-folders { display: grid; grid-template-columns: 132px 1fr auto; gap: 8px; align-items: center; }
+#settings .settings-folders { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #settings .settings-folders .sm-field { width: 100%; }
-#settings .settings-car { display: grid; grid-template-columns: 1fr 120px; column-gap: 16px; row-gap: 3px; align-items: center; }
+#settings .settings-car { display: grid; grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr) 72px; column-gap: 12px; row-gap: 3px; align-items: center; }
 #settings .settings-car .sm-field { width: 100%; }
 #settings .num { text-align: right; }
 #settings .settings-smooth { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #settings .settings-smooth .win { width: 64px; }
-#settings .settings-saved { display: flex; gap: 8px; align-items: flex-start; }
-#settings .settings-wifi-add { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: center; }
-#settings .settings-inline { display: flex; gap: 8px; }
-#settings .settings-inline .sm-field { flex: 1; }
-#settings .settings-note { font-size: 12px; color: var(--text-secondary); margin: 0; }
+#settings .wifi-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+#settings .wifi-head .sm-heading { margin: 0; }
+#settings .wifi-head .wifi-status { flex: 1; min-width: 0; font-size: 12px; color: var(--text-secondary); }
+#settings .wifi-rows { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; }
+#settings .wifi-rows .sm-field { width: 100%; }
+#settings .wifi-rows .col-head { font-size: 11.5px; color: var(--text-secondary); }
+#settings .sm-field.changed { border-color: var(--main); }
+#settings .wifi-sub { margin: 12px 0 6px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+#settings .wifi-ota { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
+#settings .wifi-ota .sm-field { width: 100%; }
+#settings .settings-note { font-size: 12px; color: var(--text-secondary); margin: 8px 0 0; }
 </style>
 
 <h2>Settings</h2>
-<p class="sm-lede">Default open folders, the car measurements, and voltage smoothing. The Logger WiFi window edits the WiFi networks saved on the Big logger, and its passwords never come back to this PC.</p>
+<p class="sm-lede">One window: default open folders, the car, voltage smoothing and the Big logger's WiFi. Every saved network shows its name and password and can be changed in place, and so can the firmware update password.</p>
 
-<h3>Settings, as it opens</h3>
+<h3>Settings, logger connected</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:900px">
+<div class="sm-window" style="width:1200px">
   <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
@@ -1654,53 +1852,56 @@ firmware tc_logger 2026-11-28 14:03</div>
     <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
       <p class="sm-heading">Default open folders</p>
       <div class="settings-folders">
-        <span class="sm-label">Castle log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">GPS log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Tune folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Data log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs">
-        <button class="sm-btn">Browse…</button>
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
+        </div>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Car</p>
-      <div class="settings-car">
-        <span class="sm-label">Front wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Rear wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Pinion (teeth)</span>
-        <input class="sm-field num" value="25">
-        <span class="sm-label">Spur (teeth)</span>
-        <input class="sm-field num" value="80">
-        <span class="sm-label">Transmission ratio</span>
-        <input class="sm-field num" value="1">
-        <span class="sm-label">FDR</span>
-        <input class="sm-field num" readonly value="3.20">
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over WiFi at 192.168.0.50</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" type="password" value="gumtree42"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Track WiFi"><input class="sm-field" type="password" value="pitlane2026"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Phone hotspot"><input class="sm-field" type="password" value="stewphone1"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="otapass9"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Voltage smoothing</p>
-      <div class="settings-smooth">
-        <span class="sm-check"><i></i>Smooth voltage trace</span>
-        <span class="sm-label">Window:</span>
-        <input class="sm-field win num" value="5">
-        <span class="sm-hint">An odd number from 3 to 15.</span>
-      </div>
-    </div>
   </div>
   <div class="sm-footer">
-    <button class="sm-btn">Logger WiFi…</button>
     <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
     <button class="sm-btn">Cancel</button>
     <button class="sm-btn primary">OK</button>
@@ -1708,9 +1909,9 @@ firmware tc_logger 2026-11-28 14:03</div>
 </div>
 </div>
 
-<h3>Settings, Smooth voltage trace on</h3>
+<h3>Settings, passwords shown and one name changed</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:900px">
+<div class="sm-window" style="width:1200px">
   <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
@@ -1718,53 +1919,56 @@ firmware tc_logger 2026-11-28 14:03</div>
     <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
       <p class="sm-heading">Default open folders</p>
       <div class="settings-folders">
-        <span class="sm-label">Castle log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">GPS log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Tune folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes">
-        <button class="sm-btn">Browse…</button>
-        <span class="sm-label">Data log folder</span>
-        <input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs">
-        <button class="sm-btn">Browse…</button>
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
+        </div>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Car</p>
-      <div class="settings-car">
-        <span class="sm-label">Front wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Rear wheel diameter (mm)</span>
-        <input class="sm-field num" value="70">
-        <span class="sm-label">Pinion (teeth)</span>
-        <input class="sm-field num" value="25">
-        <span class="sm-label">Spur (teeth)</span>
-        <input class="sm-field num" value="80">
-        <span class="sm-label">Transmission ratio</span>
-        <input class="sm-field num" value="1">
-        <span class="sm-label">FDR</span>
-        <input class="sm-field num" readonly value="3.20">
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over WiFi at 192.168.0.50</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" value="gumtree42"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field changed" value="Track WiFi 2"><input class="sm-field" value="pitlane2026"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Phone hotspot"><input class="sm-field" value="stewphone1"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" value="otapass9"><button class="sm-btn tool">Hide</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Voltage smoothing</p>
-      <div class="settings-smooth">
-        <span class="sm-check on"><i></i>Smooth voltage trace</span>
-        <span class="sm-label">Window:</span>
-        <input class="sm-field win num" value="7">
-        <span class="sm-hint">An odd number from 3 to 15.</span>
-      </div>
-    </div>
   </div>
   <div class="sm-footer">
-    <button class="sm-btn">Logger WiFi…</button>
     <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
     <button class="sm-btn">Cancel</button>
     <button class="sm-btn primary">OK</button>
@@ -1772,205 +1976,263 @@ firmware tc_logger 2026-11-28 14:03</div>
 </div>
 </div>
 
-<h3>Logger WiFi, connecting</h3>
+<h3>Settings, looking for the logger</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>Looking for the Big logger on USB, then on WiFi…</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Looking for the Big logger on USB, then on WiFi…</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn disabled">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, not connected</h3>
+<h3>Settings, no logger found</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>No Big logger found. Plug it in by USB (car power off, red pin out), or have it on WiFi, then Refresh.</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">No Big logger found. Plug it in by USB (car power off, red pin out), or have it on WiFi, then Refresh.</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, connected</h3>
+<h3>Settings, lost the logger</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-card compact">
-      <div>Big logger over WiFi at 192.168.0.50.</div>
-      <div style="color:var(--text-secondary)">WiFi on Home WiFi, 192.168.0.50</div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
     </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div>Home WiFi</div><div>Track WiFi</div><div>Phone hotspot</div></div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password"><button class="sm-btn">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status"></span><button class="sm-btn tool">Refresh</button></div>
+        <div class="sm-banner" style="margin-bottom:8px"><b>Lost the logger</b><span>The logger closed the WiFi connection. Press Refresh.</span></div>
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          
+          <input class="sm-field" placeholder="New network name" readonly><input class="sm-field" type="password" placeholder="Password" readonly><span></span><button class="sm-btn tool disabled">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="" readonly><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool disabled">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password"><button class="sm-btn">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
 
-<h3>Logger WiFi, failed</h3>
+<h3>Settings, logger on older firmware</h3>
 <div class="dm-frame">
-<div class="sm-window" style="width:860px">
-  <div class="sm-titlebar">Logger WiFi</div>
+<div class="sm-window" style="width:1200px">
+  <div class="sm-titlebar">Settings</div>
   <div class="sm-band">
     <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
     <div class="sm-band-divider"></div>
-    <div><div class="sm-band-title">Logger WiFi</div><div class="sm-band-identity">DragOverlay</div></div>
+    <div><div class="sm-band-title">Settings</div><div class="sm-band-identity">DragOverlay</div></div>
   </div>
   <div class="sm-lead-rule"></div>
-  <div class="sm-body sm-stack two-col">
-    <div class="sm-banner"><b>Lost the logger</b><span>The logger closed the WiFi connection. Press Refresh.</span></div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Saved on the logger</p>
-      <div class="settings-saved">
-        <div class="sm-panel" style="flex:1">
-          <div class="sm-list"><div style="color:var(--text-tertiary)">No networks loaded yet</div></div>
+  <div class="sm-body settings-grid">
+    <div class="settings-col">
+      <div class="sm-card compact">
+      <p class="sm-heading">Default open folders</p>
+      <div class="settings-folders">
+        <span class="sm-label">Castle log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Castle logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">GPS log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\RaceBox logs"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Tune folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Tunes"><button class="sm-btn">Browse…</button>
+        <span class="sm-label">Data log folder</span><input class="sm-field" readonly value="Documents\Stew Mac\DragOverlay\Data logs"><button class="sm-btn">Browse…</button>
+      </div>
+    </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Car</p>
+        <div class="settings-car">
+          <span class="sm-label">Front wheel diameter (mm)</span><input class="sm-field num" value="70">
+          <span class="sm-label">Rear wheel diameter (mm)</span><input class="sm-field num" value="102.5">
+          <span class="sm-label">Pinion (teeth)</span><input class="sm-field num" value="21">
+          <span class="sm-label">Spur (teeth)</span><input class="sm-field num" value="93">
+          <span class="sm-label">Transmission ratio</span><input class="sm-field num" value="2.6">
+          <span class="sm-label">FDR</span><input class="sm-field num" readonly value="11.51">
         </div>
-        <button class="sm-btn disabled">Remove</button>
+      </div>
+      <div class="sm-card compact">
+        <p class="sm-heading">Voltage smoothing</p>
+        <div class="settings-smooth">
+          <span class="sm-check"><i></i>Smooth voltage trace</span>
+          <span class="sm-label">Window:</span><input class="sm-field win num" value="5">
+          <span class="sm-hint">An odd number from 3 to 15.</span>
+        </div>
       </div>
     </div>
     <div class="sm-card compact">
-      <p class="sm-heading">Add a network</p>
-      <p class="sm-hint" style="margin:0 0 8px">2.4 GHz only: house WiFi or a phone hotspot.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Name</span>
-        <input class="sm-field" readonly>
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Add</button></div>
+        <div class="wifi-head"><p class="sm-heading">Logger WiFi</p><span class="wifi-status">Big logger over USB</span><button class="sm-btn tool">Refresh</button></div>
+        
+        <div class="wifi-rows">
+          <span class="col-head">Network name</span><span class="col-head">Password</span><span></span><span></span>
+          <input class="sm-field" value="Home WiFi"><input class="sm-field" readonly value="" placeholder="Not sent by this logger"><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" value="Track WiFi"><input class="sm-field" readonly value="" placeholder="Not sent by this logger"><button class="sm-btn tool disabled">Show</button><button class="sm-btn tool">Remove</button>
+          <input class="sm-field" placeholder="New network name"><input class="sm-field" type="password" placeholder="Password"><span></span><button class="sm-btn tool">Add</button>
+        </div>
+        <p class="sm-hint" style="margin:6px 0 0">2.4 GHz only: house WiFi or a phone hotspot.</p>
+        <p class="wifi-sub">Firmware update password</p>
+        <div class="wifi-ota"><input class="sm-field" type="password" value="otapass9"><button class="sm-btn tool">Show</button><button class="sm-btn tool">Save</button></div>
+        <p class="sm-hint" style="margin:6px 0 0">Six or more characters.</p>
+        <p class="sm-hint" style="margin:6px 0 0">This logger's firmware can't send passwords back. Update the logger to see them here. A new password typed here still saves.</p>
+        <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
       </div>
-    </div>
-    <div class="sm-card compact">
-      <p class="sm-heading">Firmware update password</p>
-      <p class="sm-hint" style="margin:0 0 8px">Six or more characters.</p>
-      <div class="settings-wifi-add">
-        <span class="sm-label">Password</span>
-        <div class="settings-inline"><input class="sm-field" type="password" readonly><button class="sm-btn disabled">Save</button></div>
-      </div>
-    </div>
-    <p class="settings-note">The logger turns its WiFi on 15 s after the throttle stops at neutral, and off the moment it moves.</p>
   </div>
   <div class="sm-footer">
-    <span class="spacer"></span>
-    <button class="sm-btn">Refresh</button>
-    <button class="sm-btn primary">Close</button>
+    <span class="spacer">Saved for you only, in %AppData%\Roaming\DragOverlay</span>
+    <button class="sm-btn">Cancel</button>
+    <button class="sm-btn primary">OK</button>
   </div>
 </div>
 </div>
@@ -2029,12 +2291,13 @@ firmware tc_logger 2026-11-28 14:03</div>
 
 <h3>Rules this screen follows</h3>
 <ul>
-  <li>One card per subject: folders, car, voltage smoothing.</li>
-  <li>Footer is Cancel, then the gold OK. The Logger WiFi button stays left.</li>
-  <li>Folder boxes are read-only fields with a Browse button.</li>
-  <li>The FDR is worked out from pinion, spur and ratio, and stays blank until they are set.</li>
-  <li>Logger WiFi keeps every state on the window: guidance as plain text, a lost logger as a red banner.</li>
-  <li>Logger WiFi warnings follow the notice pattern, with a gold Close.</li>
+  <li>Logger WiFi lives on the Settings window. There is no separate WiFi window and no button to open one.</li>
+  <li>Every saved network shows its name and password. Show and Hide swap the dots for the text. A name or password changed in place is outlined gold until OK.</li>
+  <li>OK saves the folders, car and smoothing, and sends any WiFi changes to the logger. Cancel throws them away.</li>
+  <li>The firmware update password shows and changes the same way, with its own Save.</li>
+  <li>With no logger found, the WiFi part stays on the window, greyed, with the reason on its top line and Refresh beside it.</li>
+  <li>Passwords on screen need logger firmware that sends them back. An older logger shows the names, with a line saying why the passwords are blank.</li>
+  <li>Footer is Cancel, then the gold OK.</li>
 </ul>
 </section>
 
