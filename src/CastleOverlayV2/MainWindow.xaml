@@ -1,0 +1,53 @@
+<Window x:Class="CastleOverlayV2.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:t="clr-namespace:StewMac.Theme"
+        xmlns:auto="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+        Title="DragOverlay"
+        Width="1280" Height="640" MinWidth="1000" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource PageBackgroundBrush}">
+  <DockPanel LastChildFill="True">
+
+    <!-- Header band with the badge, then the pinstripe. -->
+    <t:BrandHeader x:Name="Header" DockPanel.Dock="Top" Title="DragOverlay"/>
+
+    <!-- Toolbar: page tabs on the left, actions on the right. Save is the one gold button. -->
+    <Border DockPanel.Dock="Top" Style="{DynamicResource DoToolbar}">
+      <DockPanel LastChildFill="True">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+          <Button x:Name="ViewButton" Style="{DynamicResource ToolButton}" Content="View ▾"
+                  ToolTip="Chart panes and RPM motor poles" Click="ViewButton_Click"/>
+          <Button x:Name="DownloadButton" Style="{DynamicResource ToolButton}" Content="⤓ Download ▾"
+                  Margin="8,0,0,0"
+                  ToolTip="Get logs from the Castle ESC, a RaceBox or a logger" Click="DownloadButton_Click"/>
+          <Border Style="{DynamicResource ToolSeparator}" Margin="10,0"/>
+          <Button x:Name="OpenButton" Style="{DynamicResource ToolButton}" Content="Open"
+                  ToolTip="Open a project or a log" Click="OpenButton_Click"/>
+          <Button x:Name="SaveButton" Style="{DynamicResource ToolPrimaryButton}" Content="Save"
+                  Margin="8,0,0,0" IsEnabled="False"
+                  ToolTip="Save logs, tunes and settings as a project file" Click="SaveButton_Click"/>
+          <Button x:Name="SettingsButton" Style="{DynamicResource ToolButton}" Margin="8,0,0,0"
+                  auto:AutomationProperties.Name="Settings" ToolTip="Settings" Click="SettingsButton_Click">
+            <Path Style="{DynamicResource IconPath}" Data="{DynamicResource Icon.Settings}"/>
+          </Button>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+          <RadioButton x:Name="LogsTab" Style="{DynamicResource DoTab}" Content="Logs" GroupName="Pages"
+                       IsChecked="True" Checked="Tab_Checked"/>
+          <RadioButton x:Name="TuneTab" Style="{DynamicResource DoTab}" Content="Tune" GroupName="Pages"
+                       Checked="Tab_Checked"/>
+          <RadioButton x:Name="TcTab" Style="{DynamicResource DoTab}" Content="TC" GroupName="Pages"
+                       Checked="Tab_Checked"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- One page per tab. Each page is its own file under Views, owned by its own phase. -->
+    <Grid x:Name="PageArea">
+      <ContentControl x:Name="LogsHost" Focusable="False"/>
+      <ContentControl x:Name="TuneHost" Focusable="False" Visibility="Collapsed"/>
+      <ContentControl x:Name="TcHost" Focusable="False" Visibility="Collapsed"/>
+    </Grid>
+  </DockPanel>
+</Window>

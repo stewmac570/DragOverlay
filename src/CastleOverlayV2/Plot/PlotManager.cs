@@ -2,21 +2,24 @@ using CastleOverlayV2.Models;
 using CastleOverlayV2.Services;
 using CastleOverlayV2.Utils;
 using ScottPlot;
-using ScottPlot.WinForms;
+using ScottPlot.WPF;
+using StewMac.Theme;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 
 namespace CastleOverlayV2.Plot
 {
     /// <summary>Coordinates shared plot state and the chart panes that render it.</summary>
     public class PlotManager
     {
-        private readonly FormsPlot _plot;
+        private readonly WpfPlot _plot;
         private readonly Controls.ChartStack _chartStack;
         private readonly List<ChartPane> _panes = new();
-        private readonly Dictionary<FormsPlot, ChartPane> _paneCache = new();
+        private readonly Dictionary<WpfPlot, ChartPane> _paneCache = new();
         private readonly ChannelPaneMap _channelPaneMap;
 
         private bool _alignmentMode;
@@ -49,17 +52,22 @@ namespace CastleOverlayV2.Plot
         public event Action<double>? TrimAfterRequested;
         public event Action? TrimResetRequested;
         public event Action? TrimUndoRequested;
+        /// <summary>The trim menu's Auto trim item was picked: flip auto trim.</summary>
+        public event Action? AutoTrimRequested;
 
         /// <summary>Asked when the trim menu opens: true when the selected run has a cut to undo.</summary>
         public Func<bool>? CanUndoTrim { get; set; }
+        /// <summary>Asked when the trim menu opens: true when auto trim is on (ticks the Auto trim item).</summary>
+        public Func<bool>? IsAutoTrimOn { get; set; }
         public event Action<IReadOnlyList<double>>? PaneHeightsChanged;
         public event Action<IReadOnlyDictionary<int, string>>? PaneFocusedChannelsChanged;
 
-        private ContextMenuStrip? _trimMenu;
-        private ToolStripMenuItem? _trimBeforeItem;
-        private ToolStripMenuItem? _trimAfterItem;
-        private ToolStripMenuItem? _trimResetItem;
-        private ToolStripMenuItem? _trimUndoItem;
+        private ContextMenu? _trimMenu;
+        private MenuItem? _autoTrimItem;
+        private MenuItem? _trimBeforeItem;
+        private MenuItem? _trimAfterItem;
+        private MenuItem? _trimResetItem;
+        private MenuItem? _trimUndoItem;
         private bool _manualTrimAvailable;
         private double _lastRightClickPlotX;
 
@@ -99,7 +107,7 @@ namespace CastleOverlayV2.Plot
 
         private double _castleTimeShift;
 
-        public PlotManager(FormsPlot plotControl)
+        public PlotManager(WpfPlot plotControl)
         {
             _plot = plotControl ?? throw new ArgumentNullException(nameof(plotControl));
             _chartStack = new Controls.ChartStack(_plot);
@@ -115,7 +123,7 @@ namespace CastleOverlayV2.Plot
             _plot.Refresh();
         }
 
-        public Control ChartHost => _chartStack;
+        public FrameworkElement ChartHost => _chartStack;
         public int PaneCount => _channelPaneMap.PaneCount;
         public IReadOnlyList<double> PaneHeights => _chartStack.PaneHeights;
         public IReadOnlyDictionary<string, int> ChannelPanes => _channelPaneMap.GetAssignments();
@@ -210,17 +218,17 @@ namespace CastleOverlayV2.Plot
             foreach (ChartPane pane in _panes)
             {
                 pane.PlotControl.Plot.Axes.UnlinkAll();
-                pane.PlotControl.MouseMove -= FormsPlot_MouseMove;
-                pane.PlotControl.MouseLeave -= FormsPlot_MouseLeave;
-                pane.PlotControl.MouseDown -= FormsPlot_MouseDown;
-                pane.PlotControl.MouseUp -= FormsPlot_MouseUp;
+                pane.PlotControl.MouseMove -= WpfPlot_MouseMove;
+                pane.PlotControl.MouseLeave -= WpfPlot_MouseLeave;
+                pane.PlotControl.MouseDown -= WpfPlot_MouseDown;
+                pane.PlotControl.MouseUp -= WpfPlot_MouseUp;
             }
 
-            _readout.Parent?.Controls.Remove(_readout);
+            RemoveReadoutFromParent();
             _panes.Clear();
             for (int paneIndex = 0; paneIndex < _chartStack.PaneCount; paneIndex++)
             {
-                FormsPlot plotControl = _chartStack.GetPaneControl(paneIndex);
+                WpfPlot plotControl = _chartStack.GetPaneControl(paneIndex);
                 if (!_paneCache.TryGetValue(plotControl, out ChartPane? pane))
                 {
                     pane = new ChartPane(plotControl, _channelPaneMap, paneIndex);
@@ -230,8 +238,7 @@ namespace CastleOverlayV2.Plot
                 AddPane(pane);
             }
 
-            _panes[0].PlotControl.Controls.Add(_readout);
-            _readout.BringToFront();
+            AddReadoutTo(_chartStack.GetPaneCell(0));
             BuildTrimMenu();
             RelinkTimeAxes();
         }
@@ -248,10 +255,10 @@ namespace CastleOverlayV2.Plot
         {
             _panes.Add(pane);
             try { pane.PlotControl.Menu?.Clear(); } catch { }
-            pane.PlotControl.MouseMove += FormsPlot_MouseMove;
-            pane.PlotControl.MouseLeave += FormsPlot_MouseLeave;
-            pane.PlotControl.MouseDown += FormsPlot_MouseDown;
-            pane.PlotControl.MouseUp += FormsPlot_MouseUp;
+            pane.PlotControl.MouseMove += WpfPlot_MouseMove;
+            pane.PlotControl.MouseLeave += WpfPlot_MouseLeave;
+            pane.PlotControl.MouseDown += WpfPlot_MouseDown;
+            pane.PlotControl.MouseUp += WpfPlot_MouseUp;
         }
 
         private void RelinkTimeAxes()
@@ -275,7 +282,7 @@ namespace CastleOverlayV2.Plot
         {
             _readoutChannels.Clear();
             foreach (string channel in channels) _readoutChannels.Add(channel);
-            if (_readoutChannels.Count == 0) _readout.Visible = false;
+            if (_readoutChannels.Count == 0) _readout.Hide();
         }
 
         /// <summary>Configure voltage smoothing without mutating source data.</summary>
@@ -334,20 +341,24 @@ namespace CastleOverlayV2.Plot
             foreach (ChartPane pane in _panes)
                 try { pane.PlotControl.Menu?.Clear(); } catch { }
 
-            _trimMenu?.Dispose();
-            _trimMenu = new ContextMenuStrip();
-            _trimBeforeItem = new ToolStripMenuItem("Remove data before here",
-                null, (_, _) => TrimBeforeRequested?.Invoke(_lastRightClickPlotX));
-            _trimAfterItem = new ToolStripMenuItem("Remove data after here",
-                null, (_, _) => TrimAfterRequested?.Invoke(_lastRightClickPlotX));
-            _trimResetItem = new ToolStripMenuItem("Reset trim",
-                null, (_, _) => TrimResetRequested?.Invoke());
-            _trimUndoItem = new ToolStripMenuItem("Undo last trim",
-                null, (_, _) => TrimUndoRequested?.Invoke()) { ShortcutKeyDisplayString = "Ctrl+Z" };
+            _trimMenu = new ContextMenu();
+            _trimMenu.SetResourceReference(FrameworkElement.StyleProperty, "BrandContextMenu");
+            _autoTrimItem = new MenuItem { Header = "Auto trim: 0.5 s before launch to 2.5 s after" };
+            _autoTrimItem.Click += (_, _) => AutoTrimRequested?.Invoke();
+            _trimBeforeItem = new MenuItem { Header = "Remove data before here" };
+            _trimBeforeItem.Click += (_, _) => TrimBeforeRequested?.Invoke(_lastRightClickPlotX);
+            _trimAfterItem = new MenuItem { Header = "Remove data after here" };
+            _trimAfterItem.Click += (_, _) => TrimAfterRequested?.Invoke(_lastRightClickPlotX);
+            _trimUndoItem = new MenuItem { Header = "Undo last trim", InputGestureText = "Ctrl+Z" };
+            _trimUndoItem.Click += (_, _) => TrimUndoRequested?.Invoke();
+            _trimResetItem = new MenuItem { Header = "Reset trim" };
+            _trimResetItem.Click += (_, _) => TrimResetRequested?.Invoke();
 
+            _trimMenu.Items.Add(_autoTrimItem);
+            _trimMenu.Items.Add(new Separator());
             _trimMenu.Items.Add(_trimBeforeItem);
             _trimMenu.Items.Add(_trimAfterItem);
-            _trimMenu.Items.Add(new ToolStripSeparator());
+            _trimMenu.Items.Add(new Separator());
             _trimMenu.Items.Add(_trimUndoItem);
             _trimMenu.Items.Add(_trimResetItem);
         }
@@ -500,6 +511,13 @@ namespace CastleOverlayV2.Plot
             NotifyFocusChanged(previous);
         }
 
+        /// <summary>Light or dark switched: restyle every pane, then replot so series colours and ticks follow.</summary>
+        public void ApplyTheme()
+        {
+            foreach (ChartPane pane in _panes) pane.ApplyTheme();
+            ReplotCurrentState();
+        }
+
         public void RefreshPlot()
         {
             foreach (ChartPane pane in _panes)
@@ -512,7 +530,7 @@ namespace CastleOverlayV2.Plot
             _alignmentDragging = false;
             foreach (ChartPane pane in _panes)
             {
-                pane.PlotControl.Cursor = Cursors.Default;
+                pane.PlotControl.Cursor = Cursors.Arrow;
                 pane.PlotControl.UserInputProcessor.Enable();
             }
         }
@@ -663,7 +681,7 @@ namespace CastleOverlayV2.Plot
                 pane.ReapplyAxisLocks(ActiveScales, _isFourPoleMode, _channelBands);
         }
 
-        private void UpdateReadout(int pixelX, int pixelY, double time, Dictionary<string, double?[]> values)
+        private void UpdateReadout(WpfPlot source, System.Windows.Point position, double time, Dictionary<string, double?[]> values)
         {
             var lines = new List<Controls.CursorReadout.Line>();
             IEnumerable<string> orderedChannels = ChannelText.Order.Concat(
@@ -677,24 +695,45 @@ namespace CastleOverlayV2.Plot
                 ScottPlot.Color color = GetTraceColor(channel);
                 lines.Add(new Controls.CursorReadout.Line(
                     ChannelText.DisplayName(channel),
-                    System.Drawing.Color.FromArgb(color.R, color.G, color.B),
+                    System.Windows.Media.Color.FromRgb(color.R, color.G, color.B),
                     channelValues.Select(value => value.HasValue ? ChannelText.Format(channel, value.Value) : "–").ToArray()));
             }
-            _readout.ShowAt(pixelX, pixelY, time, lines);
+            _readout.ShowAt(position.X, position.Y, source.ActualWidth, source.ActualHeight, time, lines);
         }
 
-        private void FormsPlot_MouseLeave(object? sender, EventArgs e)
+        private void RemoveReadoutFromParent()
         {
-            if (ReferenceEquals(_readout.Parent, sender))
-                _readout.Visible = false;
+            if (_readout.Parent is Panel panel) panel.Children.Remove(_readout);
         }
 
-        private void FormsPlot_MouseMove(object? sender, MouseEventArgs e)
+        private void AddReadoutTo(Panel cell)
         {
-            FormsPlot source = sender as FormsPlot ?? _plot;
+            if (ReferenceEquals(_readout.Parent, cell)) return;
+            RemoveReadoutFromParent();
+            cell.Children.Add(_readout);
+        }
+
+        // ScottPlot 5 WPF takes pixels, WPF mouse positions are device independent units: scale by the display scale.
+        private static Pixel ToPixel(WpfPlot plot, System.Windows.Point position)
+        {
+            float scale = plot.DisplayScale;
+            return new Pixel(position.X * scale, position.Y * scale);
+        }
+
+        private void WpfPlot_MouseLeave(object? sender, MouseEventArgs e)
+        {
+            if (sender is WpfPlot plot && ReferenceEquals(_readout.Parent, plot.Parent))
+                _readout.Hide();
+        }
+
+        private void WpfPlot_MouseMove(object? sender, MouseEventArgs e)
+        {
+            WpfPlot source = sender as WpfPlot ?? _plot;
+            System.Windows.Point position = e.GetPosition(source);
+            Pixel mousePixel = ToPixel(source, position);
             if (_alignmentMode && _alignmentDragging)
             {
-                double currentX = source.Plot.GetCoordinates(new Pixel(e.X, e.Y)).X;
+                double currentX = source.Plot.GetCoordinates(mousePixel).X;
                 double deltaMs = (currentX - _lastAlignmentMouseX) * 1000.0;
                 _lastAlignmentMouseX = currentX;
                 if (Math.Abs(deltaMs) > 0.001)
@@ -705,7 +744,7 @@ namespace CastleOverlayV2.Plot
             ChartPane sourcePane = _panes.FirstOrDefault(pane => ReferenceEquals(pane.PlotControl, source)) ?? _panes[0];
             if (!sourcePane.HasCursor) return;
 
-            var mouseCoordinates = source.Plot.GetCoordinates(new Pixel(e.X, e.Y));
+            var mouseCoordinates = source.Plot.GetCoordinates(mousePixel);
             foreach (ChartPane pane in _panes)
                 pane.SetCursorX(mouseCoordinates.X);
 
@@ -752,51 +791,53 @@ namespace CastleOverlayV2.Plot
             }
 
             CursorMoved?.Invoke(valuesAtCursor);
-            if (!ReferenceEquals(_readout.Parent, source))
-            {
-                _readout.Parent?.Controls.Remove(_readout);
-                source.Controls.Add(_readout);
-                _readout.BringToFront();
-            }
-            UpdateReadout(e.X, e.Y, mouseCoordinates.X, valuesAtCursor);
+            if (source.Parent is Panel cell) AddReadoutTo(cell);
+            UpdateReadout(source, position, mouseCoordinates.X, valuesAtCursor);
             RefreshPlot();
         }
 
-        private void FormsPlot_MouseDown(object? sender, MouseEventArgs e)
+        private void WpfPlot_MouseDown(object? sender, MouseButtonEventArgs e)
         {
-            if (!_alignmentMode || e.Button != MouseButtons.Left) return;
-            if ((Control.ModifierKeys & Keys.Control) != Keys.Control) return;
+            if (!_alignmentMode || e.ChangedButton != MouseButton.Left) return;
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != ModifierKeys.Control) return;
 
-            FormsPlot source = sender as FormsPlot ?? _plot;
+            WpfPlot source = sender as WpfPlot ?? _plot;
             _alignmentDragging = true;
-            _lastAlignmentMouseX = source.Plot.GetCoordinates(new Pixel(e.X, e.Y)).X;
-            source.Capture = true;
+            _lastAlignmentMouseX = source.Plot.GetCoordinates(ToPixel(source, e.GetPosition(source))).X;
+            source.CaptureMouse();
         }
 
-        private void FormsPlot_MouseUp(object? sender, MouseEventArgs e)
+        private void WpfPlot_MouseUp(object? sender, MouseButtonEventArgs e)
         {
-            FormsPlot source = sender as FormsPlot ?? _plot;
-            if (e.Button == MouseButtons.Right)
+            WpfPlot source = sender as WpfPlot ?? _plot;
+            if (e.ChangedButton == MouseButton.Right)
             {
-                ShowTrimMenu(source, e.Location);
+                ShowTrimMenu(source, e.GetPosition(source));
                 return;
             }
 
-            if (!_alignmentDragging || e.Button != MouseButtons.Left) return;
+            if (!_alignmentDragging || e.ChangedButton != MouseButton.Left) return;
             _alignmentDragging = false;
-            source.Capture = false;
+            source.ReleaseMouseCapture();
         }
 
-        private void ShowTrimMenu(FormsPlot source, System.Drawing.Point location)
+        private void ShowTrimMenu(WpfPlot source, System.Windows.Point location)
         {
             if (_trimMenu == null) return;
 
-            _lastRightClickPlotX = source.Plot.GetCoordinates(new Pixel(location.X, location.Y)).X;
-            if (_trimBeforeItem != null) _trimBeforeItem.Enabled = _manualTrimAvailable;
-            if (_trimAfterItem != null) _trimAfterItem.Enabled = _manualTrimAvailable;
-            if (_trimResetItem != null) _trimResetItem.Enabled = _manualTrimAvailable;
-            if (_trimUndoItem != null) _trimUndoItem.Enabled = _manualTrimAvailable && CanUndoTrim?.Invoke() == true;
-            _trimMenu.Show(source, location);
+            _lastRightClickPlotX = source.Plot.GetCoordinates(ToPixel(source, location)).X;
+            if (_autoTrimItem != null)
+            {
+                _autoTrimItem.IsCheckable = true;
+                _autoTrimItem.IsChecked = IsAutoTrimOn?.Invoke() == true;
+            }
+            if (_trimBeforeItem != null) _trimBeforeItem.IsEnabled = _manualTrimAvailable;
+            if (_trimAfterItem != null) _trimAfterItem.IsEnabled = _manualTrimAvailable;
+            if (_trimResetItem != null) _trimResetItem.IsEnabled = _manualTrimAvailable;
+            if (_trimUndoItem != null) _trimUndoItem.IsEnabled = _manualTrimAvailable && CanUndoTrim?.Invoke() == true;
+            _trimMenu.PlacementTarget = source;
+            _trimMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.MousePoint;
+            _trimMenu.IsOpen = true;
         }
 
         public void ResetEmptyPlot()

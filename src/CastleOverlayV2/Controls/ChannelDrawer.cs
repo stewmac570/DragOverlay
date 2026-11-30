@@ -61,6 +61,9 @@ namespace CastleOverlayV2.Controls
         /// <summary>The user finished dragging the list's right edge to this width.</summary>
         public event Action<int>? PanelWidthChanged;
 
+        /// <summary>Set when a WPF page hosts the list: how wide the page is in pixels, so the grip can widen the list.</summary>
+        public Func<int>? AvailableWidthPixels { get; set; }
+
         // ---- State ----------------------------------------------------------
         // User-facing pane number (1..3) -> focused channel. More than one row can be focused.
         private readonly Dictionary<int, string> _focusedChannels = new();
@@ -183,7 +186,7 @@ namespace CastleOverlayV2.Controls
             _resizeGrip.MouseMove += (_, _) =>
             {
                 if (!_dragging) return;
-                int max = Math.Min(MaxPanelWidth, (Parent?.ClientSize.Width ?? MaxPanelWidth) - 300);
+                int max = Math.Min(MaxPanelWidth, (AvailableWidthPixels?.Invoke() ?? Parent?.ClientSize.Width ?? MaxPanelWidth) - 300);
                 Width = Math.Clamp(_dragStartWidth + Cursor.Position.X - _dragStartX, MinPanelWidth, Math.Max(MinPanelWidth, max));
                 _expandedWidth = Width;
             };

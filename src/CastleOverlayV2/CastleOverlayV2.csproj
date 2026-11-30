@@ -1,15 +1,28 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
+    <StartupObject>CastleOverlayV2.Program</StartupObject>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Resources\DragOverlay.ico</ApplicationIcon>
 <GenerateApplicationManifest>true</GenerateApplicationManifest>
 
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WPF and WinForms both define Button, Color, Application and more. Each file names the one it wants. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts\*.ttf" />
+    <Resource Include="Assets\*.png" />
+  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="Resources\DragOverlay.ico">
@@ -20,6 +33,8 @@
   <ItemGroup>
     <PackageReference Include="CsvHelper" Version="33.1.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="ScottPlot.WPF" Version="5.0.55" />
+    <!-- Temporary: only the hosted WinForms TC page (Controls/TcPanel.cs) still draws a FormsPlot. Remove when the TC page is rebuilt in WPF. -->
     <PackageReference Include="ScottPlot.WinForms" Version="5.0.55" />
     <PackageReference Include="System.IO.Ports" Version="8.0.0" />
     <PackageReference Include="System.Management" Version="8.0.0" />

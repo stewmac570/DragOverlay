@@ -1,0 +1,10 @@
+<UserControl x:Class="CastleOverlayV2.Views.TunePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+             Focusable="False">
+  <!-- Tune page. Owned by the Tune phase. Today: the old WinForms tune panel in a host. -->
+  <Grid Margin="16,8,16,8">
+    <wfi:WindowsFormsHost x:Name="TuneHost"/>
+  </Grid>
+</UserControl>

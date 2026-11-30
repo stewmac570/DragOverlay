@@ -63,7 +63,11 @@ namespace CastleOverlayV2.Models
         public List<TcCurvePoint>? TcTabSoftCurve { get; set; }
 
         // Auto trim on: logs are cut to -0.5 s .. +2.5 s around the launch. Off: full logs.
-        public bool AutoTrim { get; set; } = true;
+        // Off by default since the WPF rebuild; the chart's right-click trim menu turns it on.
+        public bool AutoTrim { get; set; } = false;
+
+        // Light, dark or follow Windows: "FollowWindows" (default), "Light" or "Dark". Settings sets it.
+        public string ThemeMode { get; set; } = "FollowWindows";
 
         // ---- Voltage smoothing (Settings dialog) --------------------------
         public bool VoltageSmoothingEnabled { get; set; } = false;

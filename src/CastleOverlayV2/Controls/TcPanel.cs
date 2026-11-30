@@ -1,3 +1,6 @@
+using System.IO;
+using System.Windows.Forms;
+using System.Drawing;
 using CastleOverlayV2.Models;
 using CastleOverlayV2.Services;
 using ScottPlot.WinForms;
@@ -69,7 +72,7 @@ public sealed class TcPanel : UserControl
     private bool _switchingCurve;
     // True while the constructor runs, so an early redraw can't overwrite the kept curves.
     private bool _restoringCurves = true;
-    private readonly CursorReadout _readout = new();
+    private readonly LegacyCursorReadout _readout = new();
     // Chart time 0 in the selected run's own time: the hand-set start, else the detected launch.
     private double _zeroRunTime;
     private ScottPlot.AxisRules.LockedVertical? _rpmLock;
@@ -873,18 +876,18 @@ public sealed class TcPanel : UserControl
         _cursorLine.X = time;
         _cursorLine.IsVisible = true;
 
-        var lines = new List<CursorReadout.Line>();
+        var lines = new List<LegacyCursorReadout.Line>();
         if (RpmAt(_rpmTrace, time) is double runRpm)
-            lines.Add(new CursorReadout.Line("Run RPM", Color.FromArgb(0xF2, 0x9E, 0x86),
+            lines.Add(new LegacyCursorReadout.Line("Run RPM", Color.FromArgb(0xF2, 0x9E, 0x86),
                 new[] { runRpm.ToString("N0", CultureInfo.InvariantCulture) }));
         TryReadCurve(out var editing, out _, allowEmpty: true);
         List<TcCurvePoint> hard = _editingSoft ? _otherCurve : editing;
         List<TcCurvePoint> soft = _editingSoft ? editing : _otherCurve;
         if (hard.Count > 0 && CurveRpmAt(hard, time) is double hardRpm)
-            lines.Add(new CursorReadout.Line("Hard curve", Color.FromArgb(HardColor.R, HardColor.G, HardColor.B),
+            lines.Add(new LegacyCursorReadout.Line("Hard curve", Color.FromArgb(HardColor.R, HardColor.G, HardColor.B),
                 new[] { hardRpm.ToString("N0", CultureInfo.InvariantCulture) }));
         if (soft.Count > 0 && CurveRpmAt(soft, time) is double softRpm)
-            lines.Add(new CursorReadout.Line("Soft curve", Color.FromArgb(SoftColor.R, SoftColor.G, SoftColor.B),
+            lines.Add(new LegacyCursorReadout.Line("Soft curve", Color.FromArgb(SoftColor.R, SoftColor.G, SoftColor.B),
                 new[] { softRpm.ToString("N0", CultureInfo.InvariantCulture) }));
         _readout.ShowAt(mouse.X, mouse.Y, time, lines);
         _chart.Refresh();

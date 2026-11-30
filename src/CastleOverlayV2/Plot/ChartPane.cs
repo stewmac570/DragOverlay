@@ -5,7 +5,8 @@ using ScottPlot;
 using ScottPlot.AxisPanels;
 using ScottPlot.AxisRules;
 using ScottPlot.Plottables;
-using ScottPlot.WinForms;
+using ScottPlot.WPF;
+using StewMac.Theme;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -51,20 +52,23 @@ namespace CastleOverlayV2.Plot
 
         private VerticalLine? _cursor;
 
-        private static readonly ScottPlot.Color ThemePlotBg = new(0x0E, 0x12, 0x18);
-        private static readonly ScottPlot.Color ThemeWindow = new(0x13, 0x17, 0x1E);
-        private static readonly ScottPlot.Color ThemeText = new(0xE6, 0xE9, 0xEF);
-        private static readonly ScottPlot.Color ThemeTextDim = new(0x9A, 0xA3, 0xB2);
-        private static readonly ScottPlot.Color ThemeGrid = new(0xFF, 0xFF, 0xFF, 13);
-        private static readonly ScottPlot.Color ThemeSplit = new(0x7C, 0x5A, 0x2E);
+        // Every chart colour comes from the live theme (ChartTheme reads the Colors.*.xaml keys), so it follows light and dark.
+        private static ScottPlot.Color ThemeWindow => ChartTheme.Get("PageBackground", new(0xFF, 0xFF, 0xFF));
+        private static ScottPlot.Color ThemePlotBg => ChartTheme.Get("ChartBackground", new(0xFF, 0xFF, 0xFF));
+        private static ScottPlot.Color ThemeText => ChartTheme.Get("ChartText", new(0, 0, 0));
+        private static ScottPlot.Color ThemeTextDim => ChartTheme.Get("TextSecondary", new(0x66, 0x66, 0x66));
+        private static ScottPlot.Color ThemeGrid => ChartTheme.Get("ChartGrid", new(0xDA, 0xDA, 0xDA));
+        private static ScottPlot.Color ThemeSplit => ChartTheme.Get("TextTertiary", new(0x88, 0x88, 0x88));
+        private static ScottPlot.Color ThemeCard => ChartTheme.Get("CardBackground", new(0xFF, 0xFF, 0xFF));
 
-        public ChartPane(FormsPlot plotControl, ChannelPaneMap channelPaneMap, int paneIndex)
+        public ChartPane(WpfPlot plotControl, ChannelPaneMap channelPaneMap, int paneIndex)
         {
             PlotControl = plotControl ?? throw new ArgumentNullException(nameof(plotControl));
             _channelPaneMap = channelPaneMap ?? throw new ArgumentNullException(nameof(channelPaneMap));
             _paneIndex = paneIndex;
 
             PlotControl.Plot.Clear();
+            StewMacChart.Apply(PlotControl.Plot);
             PlotControl.Plot.FigureBackground.Color = ThemeWindow;
             PlotControl.Plot.DataBackground.Color = ThemePlotBg;
             PlotControl.Plot.Title(null);
@@ -85,7 +89,19 @@ namespace CastleOverlayV2.Plot
 
         private const float SidePadding = 24;
 
-        public FormsPlot PlotControl { get; }
+        /// <summary>Re-reads the theme colours after a light or dark switch. The caller replots for the series colours.</summary>
+        public void ApplyTheme()
+        {
+            StewMacChart.Apply(PlotControl.Plot);
+            PlotControl.Plot.FigureBackground.Color = ThemeWindow;
+            PlotControl.Plot.DataBackground.Color = ThemePlotBg;
+            PlotControl.Plot.Legend.IsVisible = false;
+            ApplyDarkAxisStyle(PlotControl.Plot.Axes.Bottom, ThemeTextDim);
+            PlotControl.Plot.Grid.MajorLineColor = ThemeGrid;
+            PlotControl.Plot.Grid.MinorLineColor = ThemeGrid;
+        }
+
+        public WpfPlot PlotControl { get; }
         public bool HasScatters => _scatters.Count > 0;
         public bool HasCursor => _cursor is not null;
 
@@ -114,8 +130,7 @@ namespace CastleOverlayV2.Plot
             _tcSpansBySlot.Clear();
 
             _cursor = PlotControl.Plot.Add.VerticalLine(0);
-            _cursor.LinePattern = LinePattern.Dashed;
-            _cursor.Color = ScottPlot.Colors.Red;
+            StewMacChart.StyleCursor(_cursor);
 
             var xAxis = PlotControl.Plot.Axes.Bottom;
             xAxis.IsVisible = true;
@@ -514,7 +529,7 @@ namespace CastleOverlayV2.Plot
                 labels.Insert(0, "Start");
             }
 
-            var labelBg = new ScottPlot.Color(0x1B, 0x21, 0x2B);
+            var labelBg = ThemeCard;
             var lines = new List<VerticalLine>();
             foreach (double time in times)
             {
@@ -660,9 +675,9 @@ namespace CastleOverlayV2.Plot
             PlotControl.Plot.Axes.Bottom.TickGenerator = manual;
             PlotControl.Plot.Grid.XAxisStyle.IsVisible = true;
             PlotControl.Plot.Grid.YAxisStyle.IsVisible = false;
-            PlotControl.Plot.Grid.XAxisStyle.MajorLineStyle.Color = ScottPlot.Colors.Black.WithAlpha(40);
+            PlotControl.Plot.Grid.XAxisStyle.MajorLineStyle.Color = ThemeGrid;
             PlotControl.Plot.Grid.XAxisStyle.MajorLineStyle.Width = 1;
-            PlotControl.Plot.Grid.XAxisStyle.MinorLineStyle.Color = ScottPlot.Colors.Gray.WithAlpha(25);
+            PlotControl.Plot.Grid.XAxisStyle.MinorLineStyle.Color = ThemeGrid.WithAlpha(0.5);
             PlotControl.Plot.Grid.XAxisStyle.MinorLineStyle.Width = 0.5f;
         }
 

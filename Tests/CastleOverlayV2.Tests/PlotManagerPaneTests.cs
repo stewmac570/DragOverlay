@@ -3,18 +3,19 @@ using CastleOverlayV2.Plot;
 using CastleOverlayV2.Services;
 using CastleOverlayV2.Utils;
 using ScottPlot.Plottables;
-using ScottPlot.WinForms;
+using ScottPlot.WPF;
 using System.Runtime.ExceptionServices;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace CastleOverlayV2.Tests;
 
 public sealed class PlotManagerPaneTests
 {
     [Fact]
-    public void By_source_uses_first_visible_loaded_channel_as_each_pane_default()
+    public void By_source_uses_first_visible_loaded_channel_as_each_pane_default() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
 
         manager.ApplyBySourcePanes();
@@ -23,18 +24,18 @@ public sealed class PlotManagerPaneTests
         Assert.Equal("RPM", manager.GetFocusedChannel(1));
         Assert.Equal("RaceBox Speed", manager.GetFocusedChannel(2));
         Assert.Equal(MiniLoggerLoader.RpmChannel, manager.GetFocusedChannel(3));
-    }
+    });
 
     [Fact]
-    public void No_pane_shows_a_side_scale()
+    public void No_pane_shows_a_side_scale() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.ApplyBySourcePanes();
         LoadAllSources(manager);
         manager.PlotRuns(new Dictionary<int, RunData>(manager.Runs));
 
-        FormsPlot[] plots = Descendants(manager.ChartHost).OfType<FormsPlot>().ToArray();
+        WpfPlot[] plots = Descendants(manager.ChartHost).OfType<WpfPlot>().ToArray();
         Assert.Equal(3, plots.Length);
         foreach (string channel in new[] { "RPM", "Voltage", "RaceBox Speed", MiniLoggerLoader.SlipChannel })
         {
@@ -43,17 +44,17 @@ public sealed class PlotManagerPaneTests
                 plot.Plot.Axes.GetAxes(ScottPlot.Edge.Left).Concat(plot.Plot.Axes.GetAxes(ScottPlot.Edge.Right)),
                 axis => axis.IsVisible || axis.Label.IsVisible || axis.TickLabelStyle.IsVisible));
         }
-    }
+    });
 
     [Fact]
-    public void Focusing_a_channel_does_not_move_other_traces()
+    public void Focusing_a_channel_does_not_move_other_traces() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         LoadAllSources(manager);
         manager.PlotRuns(new Dictionary<int, RunData>(manager.Runs));
 
-        FormsPlot plotControl = Assert.Single(Descendants(manager.ChartHost).OfType<FormsPlot>());
+        WpfPlot plotControl = Assert.Single(Descendants(manager.ChartHost).OfType<WpfPlot>());
         Scatter voltage = Assert.Single(plotControl.Plot.GetPlottables<Scatter>(),
             scatter => scatter.LegendText == "Voltage");
         manager.SetFocusedChannel("Voltage");
@@ -68,12 +69,12 @@ public sealed class PlotManagerPaneTests
 
         Assert.Equal(voltagePixel.X, voltagePixelAfterFocusChange.X, 3);
         Assert.Equal(voltagePixel.Y, voltagePixelAfterFocusChange.Y, 3);
-    }
+    });
 
     [Fact]
-    public void Focusing_a_channel_changes_only_its_own_pane()
+    public void Focusing_a_channel_changes_only_its_own_pane() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.ApplyBySourcePanes();
         LoadAllSources(manager);
@@ -89,12 +90,12 @@ public sealed class PlotManagerPaneTests
         Assert.Equal("Voltage", manager.GetFocusedChannel(1));
         Assert.Equal("RaceBox Distance", manager.GetFocusedChannel(2));
         Assert.Equal(MiniLoggerLoader.RpmChannel, manager.GetFocusedChannel(3));
-    }
+    });
 
     [Fact]
-    public void Moving_the_focused_channel_to_an_empty_pane_moves_its_focus()
+    public void Moving_the_focused_channel_to_an_empty_pane_moves_its_focus() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.SetPaneCount(2);
         manager.SetRun(1, CastleRun());
@@ -104,12 +105,12 @@ public sealed class PlotManagerPaneTests
 
         Assert.Equal("RPM", manager.GetFocusedChannel(1));
         Assert.Equal("Voltage", manager.GetFocusedChannel(2));
-    }
+    });
 
     [Fact]
-    public void Hiding_a_panes_focused_channel_falls_back_in_channel_order()
+    public void Hiding_a_panes_focused_channel_falls_back_in_channel_order() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.SetRun(1, CastleRun());
         manager.SetFocusedChannel("Voltage");
@@ -117,12 +118,12 @@ public sealed class PlotManagerPaneTests
         manager.SetChannelVisibility("Voltage", false);
 
         Assert.Equal("RPM", manager.GetFocusedChannel(1));
-    }
+    });
 
     [Fact]
-    public void Pane_state_without_saved_focus_uses_defaults_after_data_loads()
+    public void Pane_state_without_saved_focus_uses_defaults_after_data_loads() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
 
         manager.ApplyPaneState(
@@ -134,12 +135,12 @@ public sealed class PlotManagerPaneTests
         Assert.Equal("RPM", manager.GetFocusedChannel(1));
         Assert.Equal("RaceBox Speed", manager.GetFocusedChannel(2));
         Assert.Equal(MiniLoggerLoader.RpmChannel, manager.GetFocusedChannel(3));
-    }
+    });
 
     [Fact]
-    public void Saved_pane_focus_waits_for_its_data_then_restores()
+    public void Saved_pane_focus_waits_for_its_data_then_restores() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         var savedFocus = new Dictionary<int, string>
         {
@@ -162,15 +163,15 @@ public sealed class PlotManagerPaneTests
         Assert.Equal("Voltage", manager.GetFocusedChannel(1));
         Assert.Equal("RaceBox Distance", manager.GetFocusedChannel(2));
         Assert.Equal(MiniLoggerLoader.WheelSpeedChannel, manager.GetFocusedChannel(3));
-    }
+    });
 
     [Fact]
-    public void Three_panes_link_time_axis_in_every_direction_and_survive_reset()
+    public void Three_panes_link_time_axis_in_every_direction_and_survive_reset() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.SetPaneCount(3);
-        FormsPlot[] plots = Descendants(manager.ChartHost).OfType<FormsPlot>().ToArray();
+        WpfPlot[] plots = Descendants(manager.ChartHost).OfType<WpfPlot>().ToArray();
 
         Assert.Equal(3, plots.Length);
 
@@ -192,12 +193,12 @@ public sealed class PlotManagerPaneTests
             Assert.Equal(-1.0, limits.Left, 6);
             Assert.Equal(1.0, limits.Right, 6);
         });
-    }
+    });
 
     [Fact]
-    public void Pane_assignments_and_heights_are_exposed_as_user_facing_state()
+    public void Pane_assignments_and_heights_are_exposed_as_user_facing_state() => Sta.Run(() =>
     {
-        using var firstPlot = new FormsPlot();
+        var firstPlot = new WpfPlot();
         var manager = new PlotManager(firstPlot);
         manager.SetPaneCount(3);
 
@@ -206,60 +207,52 @@ public sealed class PlotManagerPaneTests
 
         Assert.Equal(2, manager.ChannelPanes["RaceBox Speed"]);
         Assert.Equal(new[] { 0.5, 0.3, 0.2 }, manager.PaneHeights);
-    }
+    });
 
     [Fact]
-    public void Three_panes_apply_equal_and_saved_heights_after_layout_and_resize()
+    public void Three_panes_apply_equal_and_saved_heights_after_layout_and_resize() => Sta.Run(() =>
     {
-        Exception? failure = null;
-        var thread = new Thread(() =>
+        var window = new Window
         {
-            try
-            {
-                using var form = new Form
-                {
-                    FormBorderStyle = FormBorderStyle.None,
-                    ShowInTaskbar = false,
-                    StartPosition = FormStartPosition.Manual,
-                    Location = new Point(-32000, -32000),
-                    ClientSize = new Size(1500, 900)
-                };
-                using var firstPlot = new FormsPlot();
-                var manager = new PlotManager(firstPlot);
-                int heightChangeEvents = 0;
-                manager.PaneHeightsChanged += _ => heightChangeEvents++;
-                manager.ChartHost.Dock = DockStyle.Fill;
-                form.Controls.Add(manager.ChartHost);
-                form.Show();
+            WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false,
+            ShowActivated = false,
+            WindowStartupLocation = WindowStartupLocation.Manual,
+            Left = -32000,
+            Top = -32000,
+            Width = 1500,
+            Height = 900
+        };
+        try
+        {
+            var firstPlot = new WpfPlot();
+            var manager = new PlotManager(firstPlot);
+            int heightChangeEvents = 0;
+            manager.PaneHeightsChanged += _ => heightChangeEvents++;
+            window.Content = manager.ChartHost;
+            window.Show();
 
-                manager.SetPaneCount(3);
-                Application.DoEvents();
-                AssertPaneShares(manager.ChartHost, new[] { 1.0 / 3, 1.0 / 3, 1.0 / 3 });
+            manager.SetPaneCount(3);
+            Sta.Flush();
+            AssertPaneShares(manager.ChartHost, new[] { 1.0 / 3, 1.0 / 3, 1.0 / 3 });
 
-                manager.SetPaneHeights(new[] { 0.5, 0.3, 0.2 });
-                form.ClientSize = new Size(1200, 720);
-                Application.DoEvents();
-                AssertPaneShares(manager.ChartHost, new[] { 0.5, 0.3, 0.2 });
-                Assert.Equal(0, heightChangeEvents);
-            }
-            catch (Exception ex)
-            {
-                failure = ex;
-            }
-        });
+            manager.SetPaneHeights(new[] { 0.5, 0.3, 0.2 });
+            window.Width = 1200;
+            window.Height = 720;
+            Sta.Flush();
+            AssertPaneShares(manager.ChartHost, new[] { 0.5, 0.3, 0.2 });
+            Assert.Equal(0, heightChangeEvents);
+        }
+        finally
+        {
+            window.Close();
+        }
+    });
 
-        thread.SetApartmentState(ApartmentState.STA);
-        thread.Start();
-        thread.Join();
-
-        if (failure is not null)
-            ExceptionDispatchInfo.Capture(failure).Throw();
-    }
-
-    private static void AssertPaneShares(Control chartHost, IReadOnlyList<double> expected)
+    private static void AssertPaneShares(FrameworkElement chartHost, IReadOnlyList<double> expected)
     {
-        int[] heights = Descendants(chartHost).OfType<FormsPlot>()
-            .Select(plot => plot.Height)
+        double[] heights = Descendants(chartHost).OfType<WpfPlot>()
+            .Select(plot => plot.ActualHeight)
             .ToArray();
         Assert.Equal(expected.Count, heights.Length);
 
@@ -268,12 +261,13 @@ public sealed class PlotManagerPaneTests
             Assert.InRange(heights[index] / total, expected[index] - 0.01, expected[index] + 0.01);
     }
 
-    private static IEnumerable<Control> Descendants(Control parent)
+    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent)
     {
-        foreach (Control child in parent.Controls)
+        foreach (object child in LogicalTreeHelper.GetChildren(parent))
         {
-            yield return child;
-            foreach (Control descendant in Descendants(child))
+            if (child is not DependencyObject element) continue;
+            yield return element;
+            foreach (DependencyObject descendant in Descendants(element))
                 yield return descendant;
         }
     }

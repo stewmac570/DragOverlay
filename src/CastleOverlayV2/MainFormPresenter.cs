@@ -131,6 +131,8 @@ namespace CastleOverlayV2
             _plot.TrimAfterRequested += plotX => TrimArmedRun(plotX, before: false);
             _plot.TrimResetRequested += ResetArmedRunTrim;
             _plot.TrimUndoRequested += UndoArmedRunTrim;
+            _plot.AutoTrimRequested += () => _ = SetAutoTrimAsync(!IsAutoTrimOn);
+            _plot.IsAutoTrimOn = () => IsAutoTrimOn;
             _plot.CanUndoTrim = () =>
                 _armedSlot.HasValue && _runs.TryGetValue(_armedSlot.Value, out var armed) && armed.TrimHistory.Count > 0;
             _tunePanel.AttachTuneRequested += AttachTuneToRun;
@@ -278,6 +280,14 @@ namespace CastleOverlayV2
         // ============================================================
         // RaceBox load
         // ============================================================
+        /// <summary>The first GPS button (1..3) with no run in it, or 1 when all three are full. The Download menu's RaceBox item loads into it.</summary>
+        public int FirstFreeRaceBoxUiSlot()
+        {
+            for (int ui = 1; ui <= 3; ui++)
+                if (!_runs.ContainsKey(RunSlots.Gps(ui))) return ui;
+            return 1;
+        }
+
         public async Task LoadRaceBoxRunAsync(int uiSlot)
         {
             string? path = _view.PickRaceBoxCsvFile();
@@ -1459,11 +1469,11 @@ namespace CastleOverlayV2
             SavePaneState();
         }
 
-        private System.Windows.Forms.Timer? _paneHeightSaveTimer;
+        private System.Windows.Threading.DispatcherTimer? _paneHeightSaveTimer;
 
         private void OnPaneHeightsChanged(IReadOnlyList<double> heights)
         {
-            _paneHeightSaveTimer ??= new System.Windows.Forms.Timer { Interval = 500 };
+            _paneHeightSaveTimer ??= new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
             _paneHeightSaveTimer.Tick -= SavePaneHeightsAfterDrag;
             _paneHeightSaveTimer.Tick += SavePaneHeightsAfterDrag;
             _paneHeightSaveTimer.Stop();
@@ -1517,7 +1527,7 @@ namespace CastleOverlayV2
 
         // Slider drags fire many changes; the plot follows each one, the config file is
         // written once the slider settles.
-        private System.Windows.Forms.Timer? _bandSaveTimer;
+        private System.Windows.Threading.DispatcherTimer? _bandSaveTimer;
         private readonly Dictionary<string, (double Height, double Position)> _pendingBandSaves = new();
 
         private void OnChannelBandChanged(string channelName, double height, double position)
@@ -1527,7 +1537,7 @@ namespace CastleOverlayV2
 
             if (_bandSaveTimer == null)
             {
-                _bandSaveTimer = new System.Windows.Forms.Timer { Interval = 500 };
+                _bandSaveTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(500) };
                 _bandSaveTimer.Tick += (_, _) =>
                 {
                     _bandSaveTimer!.Stop();

@@ -1,126 +1,117 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
-using System.Windows.Forms;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace CastleOverlayV2.Controls
 {
     /// <summary>
     /// Small box that sits beside the chart cursor and moves with it: the time, then one
     /// line per visible channel with its colour and its value for runs 1, 2 and 3.
-    /// Mouse events pass through it to the chart underneath.
+    /// Mouse events pass through it to the chart underneath. Native WPF; every colour comes from the theme.
     /// </summary>
-    public sealed class CursorReadout : Control
+    public sealed class CursorReadout : Border
     {
-        public sealed record Line(string Name, Color Color, string[] Values);
+        public sealed record Line(string Name, System.Windows.Media.Color Color, string[] Values);
 
-        private static readonly Color Back = Color.FromArgb(0x10, 0x14, 0x1B);
-        private static readonly Color Border = Color.FromArgb(0x3A, 0x42, 0x50);
-        private static readonly Color TextPrimary = Color.FromArgb(0xE6, 0xE9, 0xEF);
-        private static readonly Color TextSecond = Color.FromArgb(0x9A, 0xA3, 0xB2);
-        private static readonly Color TimeColor = Color.FromArgb(0xF5, 0xC5, 0x42);
+        private const double Offset = 16; // gap between the cursor and the box
+        private const double NameWidth = 96;
+        private const double ValueWidth = 62;
 
-        private const int Pad = 8;
-        private const int LineHeight = 17;
-        private const int NameWidth = 96;
-        private const int ValueWidth = 62;
-        private const int Offset = 16; // gap between the cursor and the box
-
-        private readonly Font _font = new(SystemFonts.DefaultFont.FontFamily, 8.5f);
-        private readonly Font _bold = new(SystemFonts.DefaultFont.FontFamily, 8.5f, FontStyle.Bold);
-        private string _time = "";
-        private IReadOnlyList<Line> _lines = Array.Empty<Line>();
-        private int _columns = 1;
+        private readonly Grid _grid = new();
 
         public CursorReadout()
         {
-            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint, true);
-            SetStyle(ControlStyles.Selectable, false);
-            Visible = false;
+            SetResourceReference(StyleProperty, "DoReadout");
+            IsHitTestVisible = false;
+            HorizontalAlignment = HorizontalAlignment.Left;
+            VerticalAlignment = VerticalAlignment.Top;
+            Visibility = Visibility.Collapsed;
+            Child = _grid;
         }
 
-        /// <summary>Show the box beside the cursor at pixel (<paramref name="x"/>, <paramref name="y"/>) of the chart.</summary>
-        public void ShowAt(int x, int y, double timeSeconds, IReadOnlyList<Line> lines)
+        /// <summary>Show the box beside the cursor at DIP position (x, y) inside a host of the given size.</summary>
+        public void ShowAt(double x, double y, double hostWidth, double hostHeight, double timeSeconds, IReadOnlyList<Line> lines)
         {
-            if (lines.Count == 0 || Parent == null)
+            if (lines.Count == 0)
             {
-                Visible = false;
+                Visibility = Visibility.Collapsed;
                 return;
             }
 
-            _time = $"{timeSeconds:0.000} s";
-            _lines = lines;
-            _columns = 1;
+            int columns = 1;
             foreach (var line in lines)
                 for (int i = line.Values.Length - 1; i >= 0; i--)
-                    if (line.Values[i] != "–") { _columns = Math.Max(_columns, i + 1); break; }
+                    if (line.Values[i] != "–") { columns = Math.Max(columns, i + 1); break; }
 
-            int width = Pad * 2 + 14 + NameWidth + ValueWidth * _columns;
-            int height = Pad * 2 + LineHeight * (lines.Count + 1);
+            Build(timeSeconds, lines, columns);
+            Visibility = Visibility.Visible;
+            Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            double width = DesiredSize.Width;
+            double height = DesiredSize.Height;
 
             // Right of the cursor, or left when it would run off the chart.
-            int left = x + Offset;
-            if (left + width > Parent.ClientSize.Width) left = x - Offset - width;
-            int top = Math.Clamp(y - height / 2, 0, Math.Max(0, Parent.ClientSize.Height - height));
-
-            SetBounds(Math.Max(0, left), top, width, height);
-            Visible = true;
-            BringToFront();
-            Invalidate();
+            double left = x + Offset;
+            if (left + width > hostWidth) left = x - Offset - width;
+            double top = Math.Clamp(y - height / 2, 0, Math.Max(0, hostHeight - height));
+            Margin = new Thickness(Math.Max(0, left), top, 0, 0);
         }
 
-        protected override void OnPaint(PaintEventArgs e)
+        public void Hide() => Visibility = Visibility.Collapsed;
+
+        private void Build(double timeSeconds, IReadOnlyList<Line> lines, int columns)
         {
-            var g = e.Graphics;
-            g.Clear(Back);
-            using (var pen = new Pen(Border))
-                g.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
+            _grid.Children.Clear();
+            _grid.RowDefinitions.Clear();
+            _grid.ColumnDefinitions.Clear();
+            _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(NameWidth) });
+            for (int i = 0; i < columns; i++)
+                _grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(ValueWidth) });
 
-            int y = Pad;
-            TextRenderer.DrawText(g, _time, _bold, new Point(Pad, y), TimeColor);
-            for (int i = 0; i < _columns; i++)
-            {
-                var rect = new Rectangle(Pad + 14 + NameWidth + i * ValueWidth, y, ValueWidth - 4, LineHeight);
-                TextRenderer.DrawText(g, $"run {i + 1}", _font, rect, TextSecond, TextFormatFlags.Right);
-            }
-            y += LineHeight;
+            AddRow();
+            var time = Text("DoReadoutTimeText", $"{timeSeconds:0.000} s");
+            Grid.SetColumn(time, 0);
+            Grid.SetColumnSpan(time, 2);
+            _grid.Children.Add(time);
+            for (int i = 0; i < columns; i++)
+                AddCell(0, 2 + i, Text("DoReadoutDimText", $"run {i + 1}", right: true));
 
-            foreach (var line in _lines)
+            for (int row = 0; row < lines.Count; row++)
             {
-                using (var brush = new SolidBrush(line.Color))
-                    g.FillRectangle(brush, Pad, y + 4, 9, 9);
-                TextRenderer.DrawText(g, line.Name, _font,
-                    new Rectangle(Pad + 14, y, NameWidth, LineHeight), TextPrimary, TextFormatFlags.EndEllipsis);
-                for (int i = 0; i < _columns && i < line.Values.Length; i++)
+                var line = lines[row];
+                AddRow();
+                var swatch = new Border
                 {
-                    var rect = new Rectangle(Pad + 14 + NameWidth + i * ValueWidth, y, ValueWidth - 4, LineHeight);
-                    TextRenderer.DrawText(g, line.Values[i], _font, rect, TextPrimary, TextFormatFlags.Right);
-                }
-                y += LineHeight;
+                    Width = 9, Height = 9, Margin = new Thickness(0, 0, 6, 0),
+                    Background = new SolidColorBrush(line.Color),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                AddCell(row + 1, 0, swatch);
+                var name = Text("DoReadoutText", line.Name);
+                name.TextTrimming = TextTrimming.CharacterEllipsis;
+                AddCell(row + 1, 1, name);
+                for (int i = 0; i < columns && i < line.Values.Length; i++)
+                    AddCell(row + 1, 2 + i, Text("DoReadoutText", line.Values[i], right: true));
             }
         }
 
-        // Let the mouse fall through to the chart so hover and clicks keep working.
-        protected override void WndProc(ref Message m)
+        private void AddRow() => _grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+
+        private void AddCell(int row, int column, UIElement element)
         {
-            const int WM_NCHITTEST = 0x0084;
-            const int HTTRANSPARENT = -1;
-            if (m.Msg == WM_NCHITTEST)
-            {
-                m.Result = (IntPtr)HTTRANSPARENT;
-                return;
-            }
-            base.WndProc(ref m);
+            Grid.SetRow(element, row);
+            Grid.SetColumn(element, column);
+            _grid.Children.Add(element);
         }
 
-        protected override void Dispose(bool disposing)
+        private static TextBlock Text(string style, string text, bool right = false)
         {
-            if (disposing)
-            {
-                _font.Dispose();
-                _bold.Dispose();
-            }
-            base.Dispose(disposing);
+            var block = new TextBlock { Text = text, Margin = new Thickness(0, 1, 0, 1) };
+            block.SetResourceReference(FrameworkElement.StyleProperty, style);
+            if (right) block.TextAlignment = TextAlignment.Right;
+            return block;
         }
     }
 }
