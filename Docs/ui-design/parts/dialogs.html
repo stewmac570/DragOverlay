@@ -1,0 +1,1196 @@
+<style>
+#dialogs .mb { width: 520px; }
+#dialogs .mb .sm-band .sm-badge { margin-right: 12px; }
+#dialogs .mb-text { white-space: pre-line; font-size: 13px; }
+#dialogs .frame-note { font-size: 12px; color: var(--text-tertiary); margin: 0 0 8px; max-width: 760px; }
+#dialogs .looking { width: 400px; }
+#dialogs .looking-body { padding: 20px 24px 24px; text-align: center; }
+#dialogs .looking-body .sm-heading { margin: 0 0 10px; }
+#dialogs .looking-line { font-size: 13px; color: var(--text-primary); }
+#dialogs .dl { width: 430px; }
+#dialogs .dl-body { padding: 18px 20px 14px; }
+#dialogs .dl-body .sm-heading { margin: 0 0 12px; }
+#dialogs .dl-run { font-size: 13px; color: var(--text-primary); margin-bottom: 2px; }
+#dialogs .dl-sub { font-size: 12px; color: var(--text-secondary); min-height: 18px; margin-bottom: 10px; }
+#dialogs .dl-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+#dialogs .pick { width: 390px; }
+#dialogs .pick-body { padding: 14px 20px 12px; }
+#dialogs .pick-list { border: 1px solid var(--field-border); border-radius: 4px; background: var(--card-background); padding: 4px; }
+#dialogs .pick-row { display: flex; align-items: center; padding: 6px 8px; border-radius: 3px; }
+#dialogs .pick-row .sm-check { flex: 1; font-family: var(--font-data); font-size: 12.5px; }
+#dialogs .rules-list { max-width: 760px; }
+#dialogs .rules-list li { margin: 4px 0; }
+</style>
+
+<section class="dm-section" id="dialogs">
+
+  <h2>Dialogs and message boxes</h2>
+  <p class="sm-lede">Every small window the app pops open: the Mini Logger and Castle Link
+  download flow, plus the message boxes it uses instead of the stock Windows one. Each window is
+  shown in light mode; the dark copy is generated beside it.</p>
+
+  <!-- ============ Mini Logger / Castle Link windows ============ -->
+
+  <h3>Looking for a logger</h3>
+  <p class="frame-note">A small transient window with no buttons. It reuses one form for the logger
+  search, the Castle Link connection and each Castle session download.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window looking">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="looking-body">
+        <div class="sm-heading">Logger</div>
+        <div class="looking-line">Looking for the logger&#8230;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window looking">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="looking-body">
+        <div class="sm-heading">Castle Link</div>
+        <div class="looking-line">Connecting to the Castle Link&#8230;</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window looking">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="looking-body">
+        <div class="sm-heading">Castle Link</div>
+        <div class="looking-line">Downloading session 12&#8230;</div>
+      </div>
+    </div>
+  </div>
+
+  <h3>Runs on the logger</h3>
+  <p class="frame-note">Pick the runs to download. Nothing is ticked to start with, so the user
+  chooses what they want. The same window is used for the Mini Logger and the Big logger.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window pick">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Runs on Mini Logger</div><div class="sm-band-identity">Mini Logger &#183; 6 runs</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="pick-body">
+        <div class="pick-list">
+          <div class="pick-row"><span class="sm-check"><i></i>Run 12  (48 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 11  (51 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 10  (47 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 9  (49 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 8  (52 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 7  (50 KB)</span></div>
+        </div>
+      </div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn">Cancel</button><button class="sm-btn primary">Download</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window pick">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Runs on Big logger</div><div class="sm-band-identity">Big logger &#183; 5 runs</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="pick-body">
+        <div class="pick-list">
+          <div class="pick-row"><span class="sm-check"><i></i>Run 5  (3.2 s, pack 7.40 V)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 4  (3.0 s, pack 7.38 V)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 3  (3.4 s, pack 7.41 V)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 2  (2.9 s, pack 7.39 V)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Run 1  (3.1 s, pack 7.40 V)</span></div>
+        </div>
+      </div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn">Cancel</button><button class="sm-btn primary">Download</button></div>
+    </div>
+  </div>
+
+  <h3>Logs on the ESC</h3>
+  <p class="frame-note">Lists the Castle Link sessions, newest first. Only the newest is ticked to
+  start with.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window pick">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Logs on the ESC</div><div class="sm-band-identity">Castle Link &#183; 5 sessions</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="pick-body">
+        <div class="pick-list">
+          <div class="pick-row"><span class="sm-check on"><i></i>Session 12  (8.5 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Session 11  (9.0 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Session 10  (8.2 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Session 9  (8.8 KB)</span></div>
+          <div class="pick-row"><span class="sm-check"><i></i>Session 8  (7.9 KB)</span></div>
+        </div>
+      </div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn">Cancel</button><button class="sm-btn primary">Download</button></div>
+    </div>
+  </div>
+
+  <h3>Download from the logger</h3>
+  <p class="frame-note">Progress window with a Cancel button. It closes itself when the download
+  finishes; the result is then told by a message box.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window dl">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="dl-body">
+        <div class="sm-heading">Download from Big logger</div>
+        <div class="dl-run">Preparing 3 runs&#8230;</div>
+        <div class="dl-sub"></div>
+        <div class="sm-progress"><i style="width:0%"></i></div>
+        <div class="dl-foot"><button class="sm-btn">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window dl">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="dl-body">
+        <div class="sm-heading">Download from Big logger</div>
+        <div class="dl-run">Downloading Run 5 &#183; 2 of 3</div>
+        <div class="dl-sub">1,234 of about 3,000 rows</div>
+        <div class="sm-progress"><i style="width:41%"></i></div>
+        <div class="dl-foot"><button class="sm-btn">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window dl">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="dl-body">
+        <div class="sm-heading">Download from Mini Logger</div>
+        <div class="dl-run">Downloading Run 12 &#183; 1 of 3</div>
+        <div class="dl-sub">24 KB of about 48 KB</div>
+        <div class="sm-progress"><i style="width:50%"></i></div>
+        <div class="dl-foot"><button class="sm-btn">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window dl">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="dl-body">
+        <div class="sm-heading">Download from Big logger</div>
+        <div class="dl-run">Downloading Run 5 &#183; 2 of 3</div>
+        <div class="dl-sub">1,234 of about 3,000 rows</div>
+        <div class="sm-progress"><i style="width:41%"></i></div>
+        <div class="dl-foot"><button class="sm-btn disabled">Cancelling&#8230;</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Message boxes: errors ============ -->
+
+  <h3>Errors</h3>
+  <p class="frame-note">Error messages use the red circle mark. Each has a single gold Close
+  button (the stock OK became Close). Technical detail that comes from an exception is shown as
+  example text in these pictures.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open File</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">These files were not found:
+
+C:\Logs\Castle 2026-11-28 run 3.csv
+C:\Logs\RaceBox 2026-11-28 run 3.csv</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file could not be loaded.
+
+It may not be a valid Castle log or it contains no data.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is missing a required column: 'Power-Out'.
+
+It may not be a valid Castle ESC log.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Error</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">An error occurred while loading the file.
+
+The process cannot access the file because it is being used by another program.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Telemetry Error</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">RaceBox telemetry is empty or could not be parsed.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Invalid File</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not a valid RaceBox export.
+
+Please select a real RaceBox CSV file.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">RaceBox Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Telemetry section missing or incomplete.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Invalid File</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not a valid RaceBox export.
+
+Expected at least 9 header rows and discipline labels.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Invalid File</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not an RT Pro telemetry log.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">RT Pro Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The RT Pro file could not be read.
+
+Could not find file 'D:\Logs\rtpro.csv'.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">RT Pro Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The RT Pro file has no telemetry rows.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">No Pass Found</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No pass faster than 10 mph was found in this RT Pro file.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Invalid File</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not a Mini Logger run.
+
+Expected the header:
+Time (s),Throttle (ms),Motor RPM,Wheel (rev/s)</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This Mini Logger run has too few samples to plot.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No throttle signal was recorded in this Mini Logger run.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No throttle movement was found in this Mini Logger run.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No throttle step was found in this Mini Logger run.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The log could not be reloaded after the car settings changed. Its previous data was kept.
+
+Could not find file 'D:\Logs\run_0012.csv'.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Tune Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The selected tune file does not exist.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Tune Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file did not look like a Castle Link tune export.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Tune Import Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Castle tune file could not be read.
+
+Access to the path 'D:\Tune files\yeti.dat' is denied.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Could not search for the logger.
+
+The USB port is not responding.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The logger's USB port could not be opened.
+
+Close Arduino's Serial Monitor or any other program using the logger and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Mini Logger stopped answering. Please reconnect it and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Could not create the download folder.
+
+Access to the path 'D:\Mini Logger Runs' is denied.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Run 12 was not found on the logger.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Mini Logger stopped answering. The partial file was deleted.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The download failed. The partial file was deleted.
+
+The USB connection was lost.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Castle Link's USB port could not be opened.
+
+Close Castle Link 2 and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Castle Link stopped answering. Check both cables and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The download failed.
+
+Could not read from the Castle Link.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Auto Load</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">An error occurred during Auto Load.
+
+Access to the path 'D:\Logs' is denied.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The project file does not exist:
+
+C:\Projects\friday.dragoverlay</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not a valid .dragoverlay package:
+
+The file is not a zip archive.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The package contains an unsafe entry path: ..\..\logs\run.csv</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This file is not a valid .dragoverlay package (missing project.json).</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Unsupported Project Version</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This project was made by a newer version of DragOverlay.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">This project does not contain any runs.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The project is missing its declared log file: logs/run_0012.csv</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Failed to parse Castle log for Run 1:
+
+This file is missing a required column: 'Power-Out'.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">An error occurred while restoring the project:
+
+The file is corrupt.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Save Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Destination path is required.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Save Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Missing source file for archive entry 'logs/run_0012.csv'.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge">!</span>
+        <div><div class="sm-band-title">Save Failed</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">An error occurred while saving the project:
+
+There is not enough space on the disk.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ============ Message boxes: warnings ============ -->
+
+  <h3>Warnings</h3>
+  <p class="frame-note">A warning uses the amber circle mark. Today the code surfaces the one
+  warning below as an error; the design system gives it the warning look instead.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge warn">!</span>
+        <div><div class="sm-band-title">DragOverlay</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No drag pass detected in this log.
+Auto-trim was skipped.
+
+Arm the run and right-click the plot to trim it manually.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ============ Message boxes: questions ============ -->
+
+  <h3>Questions</h3>
+  <p class="frame-note">The one decision message box in the app: the USB safety check before the
+  logger is connected. The recommended action is gold.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <span class="sm-badge warn">!</span>
+        <div><div class="sm-band-title">Logger USB safety</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Before connecting the USB cable:
+
+SWITCH THE CAR OFF, then UNPLUG THE LOGGER'S RECEIVER LEAD or pull its red pin.
+
+The car's BEC can feed back into the PC through the USB cable.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn">Cancel</button><button class="sm-btn primary">Connect</button></div>
+    </div>
+  </div>
+
+  <!-- ============ Message boxes: information ============ -->
+
+  <h3>Information</h3>
+  <p class="frame-note">Information messages carry no mark, only the title and the words.</p>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Incomplete Run</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No complete run found in this RaceBox file.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Auto-align</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No clear launch point was found. The existing offset was left unchanged.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Trim</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Manual trim is only available for Castle and Mini Logger runs.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Attach Tune</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Tune files can only be attached to Castle log runs.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No Mini Logger or Big logger was found.
+
+Plug the logger in with the USB cable and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No runs are saved on the Mini Logger.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Download cancelled. 2 complete runs were kept in:
+
+D:\Mini Logger Runs\2026-11-28_1415</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Mini Logger</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The first three runs were loaded. The other 2 run(s) were saved in:
+
+D:\Mini Logger Runs\2026-11-28_1415</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No Castle Link was found.
+
+Plug it into the PC and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The Castle Link is connected, but the ESC did not answer.
+
+Plug the ESC into the Castle Link and try again.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No logs are saved on the ESC.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Castle Link</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">The first three logs were loaded. The others were saved in:
+
+D:\Castle Logs</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Auto Load</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">No Castle or RaceBox log files were found in the configured folders.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <div class="dm-frame">
+    <div class="sm-window mb">
+      <div class="sm-titlebar">DragOverlay v1.20</div>
+      <div class="sm-band">
+        <img src="assets/stewmac-badge-128.png" alt="Stew Mac">
+        <div class="sm-band-divider"></div>
+        <div><div class="sm-band-title">Open Project</div></div>
+      </div>
+      <div class="sm-lead-rule"></div>
+      <div class="sm-body"><div class="sm-card compact mb-text">Project opened with warnings:
+
+Tune file missing for Run 2; opened without it.</div></div>
+      <div class="sm-footer"><span class="spacer"></span><button class="sm-btn primary">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ============ Rules ============ -->
+
+  <h3>Rules this screen follows</h3>
+  <ul class="rules-list">
+    <li>Every message box is a Pattern B notice, drawn by StewMacMessage: a header band with the
+    title, the message in one card, and the buttons bottom right.</li>
+    <li>One mark for each kind: a red circle for an error, an amber circle for a warning, and no
+    mark for information. Green never appears here.</li>
+    <li>One gold button per window. It is the recommended action: Close, Download or Connect.</li>
+    <li>The stock OK button became Close, and the USB safety OK became Connect, so each button names
+    the result.</li>
+    <li>The looking window is the transient progress pattern with no buttons; the download window is
+    the same pattern plus a Cancel button and a drawn bar.</li>
+    <li>Run and session lists use gold-ticked checkboxes. Logger runs tick nothing to start; the
+    Castle list ticks the newest session.</li>
+    <li>The download window closes itself when it finishes; the result is then told by an
+    information message box, not a "done" state inside the window.</li>
+    <li>No em dashes. The download line uses a middle dot, matching the identity lines.</li>
+  </ul>
+
+</section>
