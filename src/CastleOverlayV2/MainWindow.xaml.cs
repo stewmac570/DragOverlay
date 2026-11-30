@@ -82,7 +82,7 @@ namespace CastleOverlayV2
             _plotManager.SetInitialChannelVisibility(initialStates);
 
             _channelDrawer = new ChannelDrawer(channelNames, initialStates);
-            _tunePanel = new TunePanel();
+            _tunePanel = new TunePanel(_configService);
             _tcPanel = new TcPanel(_configService);
 
             // Inject any extra known channels found in config but missing from the default list.
@@ -138,6 +138,8 @@ namespace CastleOverlayV2
         internal PlotManager PlotManager => _plotManager;
         internal MainFormPresenter Presenter => _presenter;
         internal RunStrip RunStrip => _runStrip;
+        internal TunePanel TunePanel => _tunePanel;
+        internal TcPanel TcPanel => _tcPanel;
 
         // =====================================================================
         // Tabs
@@ -170,6 +172,8 @@ namespace CastleOverlayV2
             TcHost.Visibility = page == AppPage.Tc ? Visibility.Visible : Visibility.Collapsed;
             // View holds the pane choice (Logs only) and the RPM pole setting (Logs and TC).
             ViewButton.Visibility = page == AppPage.Tune ? Visibility.Collapsed : Visibility.Visible;
+            // The TC page's Send to logger is its one gold button, so Save is plain there.
+            SaveButton.SetResourceReference(StyleProperty, page == AppPage.Tc ? "ToolButton" : "ToolPrimaryButton");
         }
 
         private AppPage CurrentPage => TuneTab.IsChecked == true ? AppPage.Tune : TcTab.IsChecked == true ? AppPage.Tc : AppPage.Logs;

@@ -37,9 +37,20 @@ public static class FocusCheck
             {
                 Keyboard.ClearFocus();
                 Flush();
+                // A control scrolled out of view is brought in first, so its focus border can be seen.
+                c.BringIntoView();
+                Flush();
                 var before = Snap(root, c);
                 Keyboard.Focus(c);
                 Flush();
+                if (!c.IsKeyboardFocused)
+                {
+                    // The off screen window can be slow to become active: ask once more.
+                    w.Activate();
+                    Flush();
+                    Keyboard.Focus(c);
+                    Flush();
+                }
                 if (!c.IsKeyboardFocused)
                 {
                     problems.Add($"{prefix}{Name(c)}: could not take keyboard focus");
@@ -85,6 +96,7 @@ public static class FocusCheck
         var r = c.TransformToAncestor(root).TransformBounds(new Rect(0, 0, c.ActualWidth, c.ActualHeight));
         r.Inflate(3, 3);
         r.Intersect(new Rect(0, 0, root.ActualWidth, root.ActualHeight));
+        if (r.IsEmpty || r.Width < 1 || r.Height < 1) r = new Rect(0, 0, 1, 1); // not on screen: nothing to compare
         var full = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
         full.Render(root);
         var crop = new CroppedBitmap(full, new Int32Rect((int)r.X, (int)r.Y, Math.Max(1, (int)r.Width), Math.Max(1, (int)r.Height)));

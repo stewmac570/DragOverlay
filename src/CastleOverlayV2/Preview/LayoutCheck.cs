@@ -87,6 +87,9 @@ public static class LayoutCheck
             w.Width = width;
             w.Height = height;
             w.UpdateLayout();
+            // Grids and data grids finish resizing on a later pass: let it run before measuring.
+            System.Windows.Threading.Dispatcher.CurrentDispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+            w.UpdateLayout();
             foreach (var p in FindClipped((FrameworkElement)w.Content))
                 problems.Add($"at {name} ({width:0} x {height:0}): {p}");
         }

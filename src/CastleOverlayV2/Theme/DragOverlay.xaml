@@ -83,4 +83,21 @@
   <Style x:Key="DoPage" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource PageBackgroundBrush}"/>
   </Style>
+
+  <!-- Tune table: header row, group row and value row. Rows are recoloured in code (amber when they differ). -->
+  <Style x:Key="DoTableHeader" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource PanelMutedBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+  </Style>
+  <Style x:Key="DoGroupRow" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource PanelMutedBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+  </Style>
+  <Style x:Key="DoTableRow" TargetType="Border">
+    <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+  </Style>
 </ResourceDictionary>

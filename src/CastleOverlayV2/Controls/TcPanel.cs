@@ -1,10 +1,19 @@
-using System.IO;
-using System.Windows.Forms;
-using System.Drawing;
 using CastleOverlayV2.Models;
 using CastleOverlayV2.Services;
-using ScottPlot.WinForms;
+using Microsoft.Win32;
+using ScottPlot.WPF;
+using StewMac.Theme;
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
 
 namespace CastleOverlayV2.Controls;
 
@@ -14,7 +23,7 @@ public sealed record TcSourceRun(int Id, RunData Run)
     /// <summary>The piece of the log the curve is built from, trimmed by hand on the TC chart.</summary>
     public TcTrim Trim { get; } = new();
 
-    public override string ToString() => $"{(Run.IsMiniLogger ? "Data Log" : "Castle")} — {Run.FileName}";
+    public override string ToString() => $"{(Run.IsMiniLogger ? "Data Log" : "Castle")} · {Run.FileName}";
 }
 
 /// <summary>Hand trim of one TC log, in the run's own time. Null means not trimmed at that end.</summary>
@@ -25,26 +34,76 @@ public sealed class TcTrim
     public Stack<(double? Start, double? End)> History { get; } = new();
 }
 
-/// <summary>TC curve creation, editing, and Mini Logger USB operations.</summary>
-public sealed class TcPanel : UserControl
+/// <summary>One of the TC page's notices or questions. The page shows it; the preview draws the same words.</summary>
+internal sealed record TcDialog(string Title, string Message, MessageKind Kind, params string[] Buttons);
+
+/// <summary>The words of every window the TC page raises. Failures start with "Could not"; buttons name the result.</summary>
+internal static class TcDialogs
 {
-    private static readonly Color Window = Color.FromArgb(0x13, 0x17, 0x1E);
-    private static readonly Color Card = Color.FromArgb(0x1A, 0x1F, 0x27);
-    private static readonly Color Input = Color.FromArgb(0x20, 0x26, 0x31);
-    private static readonly Color TextPrimary = Color.FromArgb(0xE6, 0xE9, 0xEF);
-    private static readonly Color TextSecond = Color.FromArgb(0x9A, 0xA3, 0xB2);
-    private static readonly Color Border = Color.FromArgb(0x29, 0x2F, 0x39);
-    private static readonly Color Accent = Color.FromArgb(0x2D, 0x6C, 0xB5);
+    public static TcDialog LoadFailed(string detail) => new("Could not load the log", detail, MessageKind.Warning, "Close");
+
+    public static TcDialog MakeFailed(string detail) => new("Could not make the curve",
+        detail + (detail.Contains("curve end", StringComparison.OrdinalIgnoreCase)
+            ? "\n\nPick a shorter curve end, then Make curve again."
+            : ""), MessageKind.Warning, "Close");
+
+    public static TcDialog FixPoints(string detail) =>
+        new("Fix the points list", detail + "\n\nFix that row, then send again.", MessageKind.Warning, "Close");
+
+    public static TcDialog NeedHardCurve { get; } = new("Make the hard curve first",
+        "The soft curve is sent with it.\n\nMake the hard curve, then send again.", MessageKind.Warning, "Close");
+
+    public static TcDialog SendFailed(string detail) =>
+        new("Could not send the curve", detail + FailureHint(detail, "send"), MessageKind.Error, "Close");
+
+    public static TcDialog ClearConfirm { get; } = new("Clear the saved TC curves",
+        "Clear the saved TC curves (hard and soft) from the logger?\n\nThe logger will have no curve until you send one.",
+        MessageKind.Warning, "Keep curves", "Clear curves");
+
+    public static TcDialog ClearFailed(string detail) => new("Could not clear the curve",
+        detail + (FailureHint(detail, "clear") is { Length: > 0 } hint ? hint : "\n\nCheck the logger and try again."),
+        MessageKind.Error, "Close");
+
+    public static TcDialog UsbSafety { get; } = new("Mini Logger USB safety",
+        "Switch the car off and unplug the logger's receiver lead.\n\n" +
+        "Connect the logger by USB only after both are off.\n\n" +
+        "The car's BEC can back-feed the USB cable if both are connected.",
+        MessageKind.Warning, "Cancel", "Continue");
+
+    // What to do next, for the two failures the logger reports most.
+    private static string FailureHint(string message, string verb)
+    {
+        if (message.Contains("ACTIVE", StringComparison.OrdinalIgnoreCase))
+            return $"\n\nWait for the pass to finish, then {verb} again.";
+        if (message.Contains("No Mini Logger", StringComparison.OrdinalIgnoreCase))
+            return $"\n\nPlug it in, then {verb} again.";
+        return "";
+    }
+}
+
+/// <summary>
+/// TC curve creation, editing, and Mini Logger USB operations. Native WPF on the Stew Mac theme: a controls row,
+/// one line for the launch time and the latest message, then the chart and the points list.
+/// </summary>
+public sealed class TcPanel : UserControl, IDisposable
+{
+    private sealed class PointRow
+    {
+        public string TimeMs { get; set; } = "";
+        public string Rpm { get; set; } = "";
+
+        public override string ToString() => $"{TimeMs} ms, {Rpm} RPM";
+    }
 
     private readonly ConfigService _config;
     private readonly Func<IMiniLoggerUsbClient> _usbFactory;
-    private readonly ComboBox _source = new();
+    private readonly ComboBox _source = UiKit.Styled<ComboBox>("PlainComboBox");
     private readonly Button _loadLog;
     private readonly List<TcSourceRun> _fileRuns = new();
     private int _nextFileId = 1;
-    private readonly TextBox _margin = new();
-    private readonly ComboBox _marginUnit = new();
-    private readonly TextBox _curveEnd = new();
+    private readonly TextBox _margin = UiKit.Styled<TextBox>("FieldBox");
+    private readonly ComboBox _marginUnit = UiKit.Styled<ComboBox>("PlainComboBox");
+    private readonly TextBox _curveEnd = UiKit.Styled<TextBox>("FieldBox");
     private readonly Button _makeCurve;
     private readonly Button _readLogger;
     private readonly Button _sendLogger;
@@ -52,10 +111,12 @@ public sealed class TcPanel : UserControl
     private readonly Button _addPoint;
     private readonly Button _deletePoint;
     private readonly Button _fitChart;
-    private readonly Label _launchInfo = new();
-    private readonly TextBox _status = new();
-    private readonly FormsPlot _chart = new();
-    private readonly DataGridView _points = new();
+    private readonly TextBlock _launchInfo = UiKit.Text("", "TableCellText");
+    private readonly TextBlock _message = UiKit.Text("", "TableCellText");
+    private readonly WpfPlot _chart = new();
+    private readonly Grid _chartHost = new();
+    private readonly ListBox _points = UiKit.Styled<ListBox>("BrandList");
+    private readonly ObservableCollection<PointRow> _rows = new();
     private IReadOnlyList<TcRpmSample> _rpmTrace = Array.Empty<TcRpmSample>();
     private ScottPlot.Plottables.VerticalLine? _cursorLine;
 
@@ -64,15 +125,13 @@ public sealed class TcPanel : UserControl
     // the other one is kept here and drawn dashed.
     private const string HardLabel = "Hard (pull)";
     private const string SoftLabel = "Soft (pulse)";
-    private static readonly ScottPlot.Color HardColor = new(0x66, 0xE0, 0xFF);
-    private static readonly ScottPlot.Color SoftColor = new(0xFF, 0xD1, 0x66);
-    private readonly ComboBox _curveKind = new();
+    private readonly ComboBox _curveKind = UiKit.Styled<ComboBox>("PlainComboBox");
     private List<TcCurvePoint> _otherCurve = new();
     private bool _editingSoft;
     private bool _switchingCurve;
     // True while the constructor runs, so an early redraw can't overwrite the kept curves.
     private bool _restoringCurves = true;
-    private readonly LegacyCursorReadout _readout = new();
+    private readonly CursorReadout _readout = new() { ShowRunHeadings = false };
     // Chart time 0 in the selected run's own time: the hand-set start, else the detected launch.
     private double _zeroRunTime;
     private ScottPlot.AxisRules.LockedVertical? _rpmLock;
@@ -81,143 +140,184 @@ public sealed class TcPanel : UserControl
     private bool _updatingSources;
     private bool _busy;
     private int _dragPointIndex = -1;
+    private bool _rightDownOnDot;
     private const double PointHitRadiusPixels = 8.0;
+
+    // Curve colours from the theme: the run is copper, the hard curve teal, the soft curve gold.
+    private static ScottPlot.Color RunColor => StewMacChart.Series(4);
+    private static ScottPlot.Color HardColor => StewMacChart.Series(2);
+    private static ScottPlot.Color SoftColor => StewMacChart.Series(1);
 
     public TcPanel(ConfigService config, Func<IMiniLoggerUsbClient>? usbFactory = null)
     {
         _config = config;
         _usbFactory = usbFactory ?? (() => new MiniLoggerUsb());
-        Dock = DockStyle.Fill;
-        BackColor = Window;
-        ForeColor = TextPrimary;
-        Padding = new Padding(14);
+        Focusable = false;
 
-        var top = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            Height = 76,
-            AutoSize = false,
-            WrapContents = true,
-            BackColor = Card,
-            Padding = new Padding(12, 10, 12, 8)
-        };
-        top.Controls.Add(Field("Source run", _source, 250));
-        _loadLog = MakeButton("Load log…", accent: false, 90);
-        _loadLog.Margin = new Padding(4, 20, 12, 0);
+        // ---- Controls row ----
+        var left = new WrapPanel { VerticalAlignment = VerticalAlignment.Bottom };
+        _source.MinWidth = 270;
+        UiKit.Name(_source, "Source run");
+        left.Children.Add(Field("Source run", _source));
+        _loadLog = UiKit.Button("Load log…");
         _loadLog.Click += (_, _) => LoadLogFromFile();
-        top.Controls.Add(_loadLog);
-        top.Controls.Add(Field("Curve", _curveKind, 150));
-        top.Controls.Add(Field("Margin", _margin, 90));
-        top.Controls.Add(Field("Unit", _marginUnit, 74));
-        top.Controls.Add(Field("Curve end (s)", _curveEnd, 95));
-        _makeCurve = MakeButton("Make curve", accent: true, 108);
-        _makeCurve.Margin = new Padding(10, 20, 4, 0);
+        left.Children.Add(Field("", _loadLog));
+        _curveKind.MinWidth = 120;
+        UiKit.Name(_curveKind, "Curve");
+        left.Children.Add(Field("Curve", _curveKind));
+        _margin.Width = 70;
+        UiKit.Name(_margin, "Margin");
+        left.Children.Add(Field("Margin", _margin));
+        _marginUnit.MinWidth = 64;
+        UiKit.Name(_marginUnit, "Unit");
+        left.Children.Add(Field("Unit", _marginUnit));
+        _curveEnd.Width = 80;
+        UiKit.Name(_curveEnd, "Curve end in seconds");
+        left.Children.Add(Field("Curve end (s)", _curveEnd));
+        _makeCurve = UiKit.Button("Make curve");
         _makeCurve.Click += (_, _) => MakeCurve();
-        top.Controls.Add(_makeCurve);
+        left.Children.Add(Field("", _makeCurve));
 
-        _source.DropDownStyle = ComboBoxStyle.DropDownList;
-        _source.SelectedIndexChanged += (_, _) => SourceChanged();
-        _curveKind.DropDownStyle = ComboBoxStyle.DropDownList;
-        _curveKind.Items.AddRange(new object[] { HardLabel, SoftLabel });
+        var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom };
+        _readLogger = UiKit.Button("Read logger");
+        _sendLogger = UiKit.Button("Send to logger", "PrimaryButton");
+        _clearLogger = UiKit.Button("Clear logger curve");
+        _readLogger.Click += async (_, _) => await ReadLoggerAsync();
+        _sendLogger.Click += async (_, _) => await SendCurveAsync();
+        _clearLogger.Click += async (_, _) => await ClearCurveAsync();
+        right.Children.Add(Field("", _readLogger));
+        right.Children.Add(Field("", _sendLogger));
+        right.Children.Add(Field("", _clearLogger));
+        foreach (var button in new[] { _loadLog, _makeCurve, _readLogger, _sendLogger, _clearLogger })
+            ToolTipService.SetShowOnDisabled(button, true);
+
+        var controls = UiKit.Styled<Border>("CardCompact");
+        var controlsGrid = new Grid();
+        controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        controlsGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        controlsGrid.Children.Add(left);
+        Grid.SetColumn(right, 1);
+        controlsGrid.Children.Add(right);
+        controls.Child = controlsGrid;
+
+        _source.SelectionChanged += (_, _) => SourceChanged();
+        _curveKind.Items.Add(HardLabel);
+        _curveKind.Items.Add(SoftLabel);
         _curveKind.SelectedIndex = 0;
-        _curveKind.SelectedIndexChanged += (_, _) => CurveKindChanged();
-        _marginUnit.DropDownStyle = ComboBoxStyle.DropDownList;
-        _marginUnit.Items.AddRange(new object[] { "RPM", "%" });
+        _curveKind.SelectionChanged += (_, _) => CurveKindChanged();
+        _marginUnit.Items.Add("RPM");
+        _marginUnit.Items.Add("%");
         _marginUnit.SelectedIndex = _config.Config.TcCurveMarginIsPercent == true ? 1 : 0;
-        _marginUnit.SelectedIndexChanged += (_, _) => InputsChanged();
+        _marginUnit.SelectionChanged += (_, _) => InputsChanged();
         _margin.Text = _config.Config.TcCurveMargin?.ToString("0.###", CultureInfo.InvariantCulture) ?? "";
         _curveEnd.Text = _config.Config.TcCurveEndSeconds?.ToString("0.###", CultureInfo.InvariantCulture) ?? "";
         _margin.TextChanged += (_, _) => InputsChanged();
         _curveEnd.TextChanged += (_, _) => InputsChanged();
 
-        _launchInfo.Dock = DockStyle.Top;
-        _launchInfo.Height = 48;
-        _launchInfo.Padding = new Padding(4, 8, 4, 0);
-        _launchInfo.ForeColor = TextSecond;
+        // ---- One line: launch text on the left, the latest message on the right ----
+        var info = new Grid { Margin = new Thickness(2, 10, 2, 10) };
+        info.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        info.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        UiKit.Foreground(_launchInfo, "TextSecondaryBrush");
+        _launchInfo.Margin = new Thickness(0, 0, 12, 0);
+        UiKit.Foreground(_message, "TextPrimaryBrush");
+        _message.TextAlignment = TextAlignment.Right;
+        _message.HorizontalAlignment = HorizontalAlignment.Right;
+        Grid.SetColumn(_message, 1);
+        info.Children.Add(_launchInfo);
+        info.Children.Add(_message);
         _launchInfo.Text = "Click Load log… to open a Castle or data log.";
 
+        // ---- Chart and points ----
         ConfigureChart();
         ConfigureGrid();
-        var split = new SplitContainer
-        {
-            Dock = DockStyle.Fill,
-            Width = 1200,
-            Orientation = Orientation.Vertical,
-            SplitterWidth = 6,
-            SplitterDistance = 760,
-            BackColor = Border,
-            Panel1MinSize = 360,
-            Panel2MinSize = 280
-        };
-        var chartFooter = new Panel { Dock = DockStyle.Bottom, Height = 32, BackColor = Card };
-        var chartHint = new Label
-        {
-            Dock = DockStyle.Fill,
-            Text = "Right-click the chart to trim the log (Ctrl+Z undoes) · " +
-                   "left-drag pans · double-click to add a dot · drag a dot to move it · right-click a dot to delete it",
-            ForeColor = TextSecond,
-            TextAlign = ContentAlignment.MiddleLeft,
-            Padding = new Padding(8, 0, 0, 0)
-        };
-        _fitChart = MakeButton("Fit", false, 54);
-        _fitChart.Dock = DockStyle.Right;
-        _fitChart.Height = 28;
-        _fitChart.Margin = new Padding(2);
-        _fitChart.Click += (_, _) => FitChart();
-        chartFooter.Controls.Add(chartHint);
-        chartFooter.Controls.Add(_fitChart);
-        split.Panel1.Controls.Add(_chart);
-        split.Panel1.Controls.Add(chartFooter);
 
-        var pointButtons = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            Height = 42,
-            BackColor = Card,
-            Padding = new Padding(6)
-        };
-        _addPoint = MakeButton("Add point", false, 92);
-        _deletePoint = MakeButton("Delete row", false, 96);
+        var chartCard = UiKit.Styled<Border>("CardFlat");
+        chartCard.Padding = new Thickness(0);
+        chartCard.ClipToBounds = true;
+        var chartPanel = new Grid();
+        chartPanel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 120 });
+        chartPanel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        _chartHost.Children.Add(_chart);
+        _chartHost.Children.Add(_readout);
+        chartPanel.Children.Add(_chartHost);
+
+        var footer = UiKit.Styled<Border>("FooterStrip");
+        var footerRow = new DockPanel { LastChildFill = true };
+        _fitChart = UiKit.Button("Fit");
+        _fitChart.Click += (_, _) => FitChart();
+        _fitChart.Margin = new Thickness(10, 0, 0, 0);
+        DockPanel.SetDock(_fitChart, Dock.Right);
+        footerRow.Children.Add(_fitChart);
+        var hint = UiKit.Text(
+            "Right-click the chart to trim the log (Ctrl+Z undoes) · left-drag pans · double-click to add a dot · " +
+            "drag a dot to move it · right-click a dot to delete it", "HintText");
+        hint.VerticalAlignment = VerticalAlignment.Center;
+        footerRow.Children.Add(hint);
+        footer.Child = footerRow;
+        Grid.SetRow(footer, 1);
+        chartPanel.Children.Add(footer);
+        chartCard.Child = chartPanel;
+
+        var pointsCard = UiKit.Styled<Border>("CardFlat");
+        pointsCard.Padding = new Thickness(0);
+        pointsCard.ClipToBounds = true;
+        var pointsPanel = new Grid();
+        pointsPanel.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star), MinHeight = 120 });
+        pointsPanel.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        // A header over the list, then one row per point with two boxes to type in.
+        var pointsHeader = new Grid { Margin = new Thickness(12, 8, 12, 4) };
+        pointsHeader.ColumnDefinitions.Add(new ColumnDefinition());
+        pointsHeader.ColumnDefinitions.Add(new ColumnDefinition());
+        var timeHeader = UiKit.Text("Time (ms)", "TableCellBoldText", wrap: false);
+        var rpmHeader = UiKit.Text("RPM", "TableCellBoldText", wrap: false);
+        Grid.SetColumn(rpmHeader, 1);
+        rpmHeader.Margin = new Thickness(8, 0, 0, 0);
+        pointsHeader.Children.Add(timeHeader);
+        pointsHeader.Children.Add(rpmHeader);
+        var pointsBody = new Grid();
+        pointsBody.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        pointsBody.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        pointsBody.Children.Add(pointsHeader);
+        Grid.SetRow(_points, 1);
+        pointsBody.Children.Add(_points);
+        pointsPanel.Children.Add(pointsBody);
+        var pointButtons = UiKit.Styled<Border>("FooterStrip");
+        var pointButtonRow = new WrapPanel();
+        _addPoint = UiKit.Button("Add point");
+        _deletePoint = UiKit.Button("Delete row");
+        _deletePoint.Margin = new Thickness(8, 0, 0, 0);
         _addPoint.Click += (_, _) => AddPoint();
         _deletePoint.Click += (_, _) => DeletePoints();
-        pointButtons.Controls.Add(_addPoint);
-        pointButtons.Controls.Add(_deletePoint);
-        split.Panel2.Controls.Add(_points);
-        split.Panel2.Controls.Add(pointButtons);
+        pointButtonRow.Children.Add(_addPoint);
+        pointButtonRow.Children.Add(_deletePoint);
+        pointButtons.Child = pointButtonRow;
+        Grid.SetRow(pointButtons, 1);
+        pointsPanel.Children.Add(pointButtons);
+        pointsCard.Child = pointsPanel;
 
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 136, BackColor = Card, Padding = new Padding(10) };
-        var actions = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Top,
-            Height = 38,
-            BackColor = Card,
-            WrapContents = false
-        };
-        _readLogger = MakeButton("Read logger", false, 104);
-        _sendLogger = MakeButton("Send to logger", true, 118);
-        _clearLogger = MakeButton("Clear logger curve", false, 138);
-        _readLogger.Click += async (_, _) => await ReadLoggerAsync();
-        _sendLogger.Click += async (_, _) => await SendCurveAsync();
-        _clearLogger.Click += async (_, _) => await ClearCurveAsync();
-        actions.Controls.Add(_readLogger);
-        actions.Controls.Add(_sendLogger);
-        actions.Controls.Add(_clearLogger);
+        var main = new Grid();
+        main.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star), MinWidth = 360 });
+        main.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(12) });
+        main.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(2, GridUnitType.Star), MinWidth = 260 });
+        main.Children.Add(chartCard);
+        Grid.SetColumn(pointsCard, 2);
+        main.Children.Add(pointsCard);
 
-        _status.Dock = DockStyle.Fill;
-        _status.Multiline = true;
-        _status.ReadOnly = true;
-        _status.ScrollBars = ScrollBars.Vertical;
-        _status.BackColor = Input;
-        _status.ForeColor = TextPrimary;
-        _status.BorderStyle = BorderStyle.FixedSingle;
-        _status.Text = "Read logger shows its TC state and settings here.";
-        bottom.Controls.Add(_status);
-        bottom.Controls.Add(actions);
+        var root = new Grid();
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        root.Children.Add(controls);
+        Grid.SetRow(info, 1);
+        root.Children.Add(info);
+        Grid.SetRow(main, 2);
+        root.Children.Add(main);
+        Content = root;
 
-        Controls.Add(split);
-        Controls.Add(bottom);
-        Controls.Add(_launchInfo);
-        Controls.Add(top);
+        PreviewKeyDown += OnPreviewKeyDown;
+        Loaded += (_, _) => { ThemeService.Changed += OnThemeChanged; RestyleChart(); };
+        Unloaded += (_, _) => ThemeService.Changed -= OnThemeChanged;
 
         // Bring back the curves this tab had when DragOverlay was last closed (Stew, 22 Nov 2026).
         _otherCurve = (_config.Config.TcTabSoftCurve ?? new List<TcCurvePoint>()).ToList();
@@ -225,14 +325,61 @@ public sealed class TcPanel : UserControl
         SetCurvePoints(_config.Config.TcTabHardCurve ?? new List<TcCurvePoint>(), fitView: true);
     }
 
+    public void Dispose() => ThemeService.Changed -= OnThemeChanged;
+
+    private void OnThemeChanged(bool dark) => RestyleChart();
+
+    private void RestyleChart()
+    {
+        StewMacChart.Apply(_chart.Plot);
+        StyleChartLegend();
+        RedrawChart();
+    }
+
+    // ---- Hooks for the --shots preview, which draws each state of this page ----
+    internal void PreviewLoad(RunData run) => AddLoadedRun(run);
+    internal void PreviewInputs(string margin, string curveEnd) { _margin.Text = margin; _curveEnd.Text = curveEnd; }
+    internal void PreviewMakeCurve() => MakeCurve();
+    internal void PreviewBusy(bool busy, string? message) => SetBusy(busy, message);
+    internal void PreviewLoggerRead(TcLoggerStatus status, IReadOnlyList<TcCurvePoint> hard, IReadOnlyList<TcCurvePoint> soft) =>
+        ApplyLoggerRead(status, hard, soft);
+    internal void PreviewCursor(double fractionAcross) =>
+        UpdateCursorLine(new System.Windows.Point(_chartHost.ActualWidth * fractionAcross, _chartHost.ActualHeight / 2));
+    internal void PreviewHideCursor() => HideCursorLine();
+    internal ContextMenu PreviewTrimMenu() =>
+        CreateTrimMenu((TcSourceRun)_source.SelectedItem, _zeroRunTime + 1.0);
+
+    private static FrameworkElement Field(string label, FrameworkElement input)
+    {
+        var panel = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
+        var caption = UiKit.Text(label.Length > 0 ? label : " ", "FieldLabel", wrap: false);
+        caption.Margin = new Thickness(0, 0, 0, 3);
+        panel.Children.Add(caption);
+        panel.Children.Add(input);
+        return panel;
+    }
+
+    // ============================================================
+    // Messages: the latest one is a line on the page; the full detail goes to the debug log.
+    // ============================================================
+
+    private void SetMessage(string text)
+    {
+        _message.Text = text;
+        Logger.Log("TC: " + text);
+    }
+
+    private Window? Owner => UiKit.OwnerOf(this);
+
+    private string? Show(TcDialog dialog) =>
+        StewMacMessage.Show(Owner, dialog.Title, dialog.Message, dialog.Kind, dialog.Buttons);
+
     // The TC tab only works on logs opened here; it never uses the runs loaded on the Logs tab.
     private void RefreshSources(int selectId)
     {
         _updatingSources = true;
-        _source.BeginUpdate();
         _source.Items.Clear();
         foreach (TcSourceRun item in _fileRuns) _source.Items.Add(item);
-        _source.EndUpdate();
         _source.SelectedIndex = _fileRuns.FindIndex(item => item.Id == selectId);
         _updatingSources = false;
         ShowSelectedRun();
@@ -242,14 +389,14 @@ public sealed class TcPanel : UserControl
     private void LoadLogFromFile()
     {
         string folder = _config.Config.CastleLogDirectory ?? "";
-        using var ofd = new OpenFileDialog
+        var dialog = new OpenFileDialog
         {
             Title = "Open a Castle or data log to build the curve from",
             Filter = "CSV files (*.csv)|*.csv|All files (*.*)|*.*",
-            InitialDirectory = Directory.Exists(folder) ? folder : ""
         };
-        if (ofd.ShowDialog(this) == DialogResult.OK)
-            AddLogFile(ofd.FileName);
+        if (Directory.Exists(folder)) dialog.InitialDirectory = folder;
+        if (dialog.ShowDialog(Owner) == true)
+            AddLogFile(dialog.FileName);
     }
 
     private void AddLogFile(string path)
@@ -257,7 +404,7 @@ public sealed class TcPanel : UserControl
         LoadResult<RunData> result;
         try
         {
-            Cursor = Cursors.WaitCursor;
+            Mouse.OverrideCursor = Cursors.Wait;
             result = MiniLoggerLoader.IsMiniLoggerCsv(path)
                 ? MiniLoggerLoader.Load(path, keepFullLog: true)
                 : new CsvLoader(_config).Load(path, trimForDrag: true, keepFullLog: true);
@@ -268,20 +415,24 @@ public sealed class TcPanel : UserControl
         }
         finally
         {
-            Cursor = Cursors.Default;
+            Mouse.OverrideCursor = null;
         }
 
         if (!result.Ok || result.Value is null)
         {
-            MessageBox.Show(this, result.Message ?? "The log could not be loaded.", result.Title ?? "Load log",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Show(TcDialogs.LoadFailed(result.Message ?? "The log could not be loaded."));
             return;
         }
 
-        var item = new TcSourceRun(_nextFileId++, result.Value);
+        AddLoadedRun(result.Value);
+    }
+
+    private void AddLoadedRun(RunData run)
+    {
+        var item = new TcSourceRun(_nextFileId++, run);
         _fileRuns.Insert(0, item);
         RefreshSources(item.Id);
-        _status.Text = $"Loaded {result.Value.FileName}. Enter a margin and curve end, then Make curve.";
+        SetMessage($"Loaded {run.FileName}. Enter a margin and curve end, then Make curve.");
     }
 
     private void SourceChanged()
@@ -353,16 +504,16 @@ public sealed class TcPanel : UserControl
             _switchingCurve = true;
             _curveKind.SelectedIndex = _editingSoft ? 1 : 0;
             _switchingCurve = false;
-            _status.Text = "Fix the points list first: " + error;
+            SetMessage("Fix the points list first: " + error);
             return;
         }
         List<TcCurvePoint> next = _otherCurve;
         _otherCurve = editing;
         _editingSoft = wantSoft;
         SetCurvePoints(next);
-        _status.Text = _editingSoft
+        SetMessage(_editingSoft
             ? "Editing the soft curve: over it the throttle pulses. Make curve or click to add dots."
-            : "Editing the hard curve: over it the throttle is pulled. Make curve or click to add dots.";
+            : "Editing the hard curve: over it the throttle is pulled. Make curve or click to add dots.");
     }
 
     private IReadOnlyList<TcRpmSample> TrimmedTrace(TcSourceRun source)
@@ -374,29 +525,42 @@ public sealed class TcPanel : UserControl
             .ToList();
     }
 
-    private void ShowTrimMenu(Point location)
+    private void ShowTrimMenu(System.Windows.Point location)
     {
         if (_source.SelectedItem is not TcSourceRun source || _rpmTrace.Count == 0) return;
-        double chartTime = _chart.Plot.GetCoordinates(new ScottPlot.Pixel(location.X, location.Y)).X;
+        double chartTime = _chart.Plot.GetCoordinates(ToPixel(location)).X;
         var (first, last) = TcCurveBuilder.RunTime(source.Run);
         double runTime = Math.Clamp(chartTime + _zeroRunTime, first, last);
 
-        // Same words as the Logs tab trim menu. What is left after the trim is what the curve is built from.
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("Remove data before here", null, (_, _) => SetTrim(source, runTime, source.Trim.End));
-        menu.Items.Add("Remove data after here", null, (_, _) => SetTrim(source, source.Trim.Start, runTime));
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(new ToolStripMenuItem("Undo last trim", null, (_, _) => UndoTrim())
-        {
-            ShortcutKeyDisplayString = "Ctrl+Z",
-            Enabled = source.Trim.History.Count > 0
-        });
-        menu.Items.Add(new ToolStripMenuItem("Reset trim", null, (_, _) => SetTrim(source, null, null))
-        {
-            Enabled = source.Trim.Start is not null || source.Trim.End is not null
-        });
-        menu.Closed += (_, _) => BeginInvoke(menu.Dispose);
-        menu.Show(_chart, location);
+        var menu = CreateTrimMenu(source, runTime);
+        menu.PlacementTarget = _chart;
+        menu.Placement = PlacementMode.MousePoint;
+        menu.IsOpen = true;
+    }
+
+    // Same words as the Logs tab trim menu. What is left after the trim is what the curve is built from.
+    private ContextMenu CreateTrimMenu(TcSourceRun source, double runTime)
+    {
+        var menu = new ContextMenu();
+        menu.SetResourceReference(FrameworkElement.StyleProperty, "BrandContextMenu");
+        menu.Items.Add(MenuEntry("Remove data before here", () => SetTrim(source, runTime, source.Trim.End)));
+        menu.Items.Add(MenuEntry("Remove data after here", () => SetTrim(source, source.Trim.Start, runTime)));
+        menu.Items.Add(new Separator());
+        var undo = MenuEntry("Undo last trim", () => UndoTrim());
+        undo.InputGestureText = "Ctrl+Z";
+        undo.IsEnabled = source.Trim.History.Count > 0;
+        menu.Items.Add(undo);
+        var reset = MenuEntry("Reset trim", () => SetTrim(source, null, null));
+        reset.IsEnabled = source.Trim.Start is not null || source.Trim.End is not null;
+        menu.Items.Add(reset);
+        return menu;
+    }
+
+    private static MenuItem MenuEntry(string header, Action click)
+    {
+        var item = new MenuItem { Header = header };
+        item.Click += (_, _) => click();
+        return item;
     }
 
     private void SetTrim(TcSourceRun source, double? start, double? end)
@@ -404,7 +568,7 @@ public sealed class TcPanel : UserControl
         double zero = start ?? _zeroRunTime;
         if (end is double e && e <= zero)
         {
-            _status.Text = "That would remove all the data. Pick a point after the start.";
+            SetMessage("That would remove all the data. Pick a point after the start.");
             return;
         }
         source.Trim.History.Push((source.Trim.Start, source.Trim.End));
@@ -428,18 +592,17 @@ public sealed class TcPanel : UserControl
         // The trimmed end is the curve end, measured from the curve start.
         if (source.Trim.End is double end)
             _curveEnd.Text = (end - _zeroRunTime).ToString("0.###", CultureInfo.InvariantCulture);
-        _status.Text = source.Trim.Start is null && source.Trim.End is null
+        SetMessage(source.Trim.Start is null && source.Trim.End is null
             ? "Trim cleared. The curve starts at the detected launch."
-            : "Log trimmed. Enter a margin, then Make curve builds from the part you kept.";
+            : "Log trimmed. Enter a margin, then Make curve builds from the part you kept.");
     }
 
-    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    // Ctrl+Z undoes a trim, except while typing in a box or a point cell.
+    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        // Ctrl+Z undoes a trim, except while typing in a box or a point cell.
-        bool typing = _margin.Focused || _curveEnd.Focused || _points.IsCurrentCellInEditMode;
-        if (keyData == (Keys.Control | Keys.Z) && !typing && UndoTrim())
-            return true;
-        return base.ProcessCmdKey(ref msg, keyData);
+        if (e.Key != Key.Z || Keyboard.Modifiers != ModifierKeys.Control) return;
+        bool typing = Keyboard.FocusedElement is TextBox;
+        if (!typing && UndoTrim()) e.Handled = true;
     }
 
     private void InputsChanged()
@@ -481,14 +644,19 @@ public sealed class TcPanel : UserControl
                 ? "RPM: logger motor RPM (pole setting does not apply)."
                 : $"Castle RPM: {(_config.Config.IsFourPoleMode ? "4-pole (halved once)" : "2-pole (as logged)")}.";
             _launchInfo.Text = result.Launch.Description + " " + rpmMode;
-            _status.Text = $"{(_editingSoft ? "Soft" : "Hard")} curve made: {result.Points.Count} points. " +
-                           "Edit the list before sending if needed.";
+            SetMessage($"{(_editingSoft ? "Soft" : "Hard")} curve made: {result.Points.Count} points. " +
+                       "Edit the list before sending if needed.");
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or OverflowException)
         {
-            MessageBox.Show(ex.Message, "Make TC curve", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Show(TcDialogs.MakeFailed(ex.Message));
         }
     }
+
+    // One line for the page; the full status text goes to the debug log.
+    private static string LoggerSummary(TcLoggerStatus status) =>
+        $"Logger: TC {status.StateText.ToLowerInvariant()} · hard curve {status.CurvePointCount} points · " +
+        (status.SoftCurvePointCount is int soft ? $"soft curve {soft} points" : "no soft curve in this firmware");
 
     private async Task ReadLoggerAsync()
     {
@@ -507,28 +675,14 @@ public sealed class TcPanel : UserControl
             if (!status.IsTcLogger)
             {
                 _sessionStatus = null;
-                _status.Text = "This is a plain Mini Logger, not a TC logger (tc status returned Commands:).";
+                SetMessage("This is a plain Mini Logger, not a TC logger (tc status returned Commands:).");
                 return;
             }
-            _sessionStatus = status;
-            // Put the logger's curves on this tab so they can be adjusted and sent back (Stew, 20 Nov 2026).
-            string curveNote;
-            if (hard is null)
-                curveNote = "This logger's firmware can't report its curve. Update the logger to read it here.";
-            else
-            {
-                List<TcCurvePoint> hardList = hard.ToList(), softList = (soft ?? Array.Empty<TcCurvePoint>()).ToList();
-                // This is what the logger holds, so it is also the "last sent" fallback for the Logs chart.
-                SaveSentCurves(hardList, softList);
-                _otherCurve = _editingSoft ? hardList : softList;
-                SetCurvePoints(_editingSoft ? softList : hardList, fitView: true);
-                curveNote = $"Loaded the logger's curves: hard {hardList.Count} points, soft {softList.Count} points.";
-            }
-            _status.Text = curveNote + Environment.NewLine + Environment.NewLine + FormatStatus(status);
+            ApplyLoggerRead(status, hard, soft);
         }
         catch (Exception ex)
         {
-            _status.Text = "Read failed: " + ex.Message;
+            SetMessage("Read failed: " + ex.Message);
         }
         finally
         {
@@ -536,19 +690,37 @@ public sealed class TcPanel : UserControl
         }
     }
 
+    private void ApplyLoggerRead(TcLoggerStatus status, IReadOnlyList<TcCurvePoint>? hard, IReadOnlyList<TcCurvePoint>? soft)
+    {
+        _sessionStatus = status;
+        Logger.Log("TC logger status: " + FormatStatus(status));
+        // Put the logger's curves on this tab so they can be adjusted and sent back (Stew, 20 Nov 2026).
+        if (hard is null)
+        {
+            SetMessage("This logger's firmware can't report its curve. Update the logger to read it here. " +
+                       LoggerSummary(status));
+            return;
+        }
+        List<TcCurvePoint> hardList = hard.ToList(), softList = (soft ?? Array.Empty<TcCurvePoint>()).ToList();
+        // This is what the logger holds, so it is also the "last sent" fallback for the Logs chart.
+        SaveSentCurves(hardList, softList);
+        _otherCurve = _editingSoft ? hardList : softList;
+        SetCurvePoints(_editingSoft ? softList : hardList, fitView: true);
+        SetMessage(LoggerSummary(status));
+    }
+
     private async Task SendCurveAsync()
     {
         if (!TryReadCurve(out var editing, out string error, allowEmpty: _editingSoft))
         {
-            MessageBox.Show(error, "TC curve", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Show(TcDialogs.FixPoints(error));
             return;
         }
         List<TcCurvePoint> hard = _editingSoft ? _otherCurve : editing;
         List<TcCurvePoint> soft = _editingSoft ? editing : _otherCurve;
         if (hard.Count == 0)
         {
-            MessageBox.Show("Make the hard curve first. The soft curve is sent with it.", "TC curve",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Show(TcDialogs.NeedHardCurve);
             return;
         }
         if (!ConfirmUsbSafety()) return;
@@ -563,19 +735,21 @@ public sealed class TcPanel : UserControl
                 EnsureConnected(usb);
                 return usb.SendTcCurve(hard, soft);
             });
-            if (result.Status?.IsTcLogger == true) _sessionStatus = result.Status;
-            _status.Text = result.Message + (result.Status?.IsTcLogger == true
-                ? Environment.NewLine + Environment.NewLine + FormatStatus(result.Status)
-                : "");
+            if (result.Status?.IsTcLogger == true)
+            {
+                _sessionStatus = result.Status;
+                Logger.Log("TC logger status: " + FormatStatus(result.Status));
+            }
+            SetMessage(result.Message);
             if (result.Success)
                 SaveSentCurves(hard, soft);
             else
-                MessageBox.Show(result.Message, "Send TC curve", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Show(TcDialogs.SendFailed(result.Message));
         }
         catch (Exception ex)
         {
-            _status.Text = "Send failed: " + ex.Message;
-            MessageBox.Show(ex.Message, "Send TC curve", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            SetMessage("Send failed: " + ex.Message);
+            Show(TcDialogs.SendFailed(ex.Message));
         }
         finally
         {
@@ -624,8 +798,7 @@ public sealed class TcPanel : UserControl
 
     private async Task ClearCurveAsync()
     {
-        if (MessageBox.Show("Clear the saved TC curves (hard and soft) from the logger?", "Clear logger curve",
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        if (Show(TcDialogs.ClearConfirm) != "Clear curves")
             return;
         if (!ConfirmUsbSafety()) return;
 
@@ -639,16 +812,16 @@ public sealed class TcPanel : UserControl
                 return usb.ClearTcCurve();
             });
             if (result.Status?.IsTcLogger == true) _sessionStatus = result.Status;
-            _status.Text = result.Message;
+            SetMessage(result.Message);
             if (result.Success)
                 SaveSentCurves(new List<TcCurvePoint>(), new List<TcCurvePoint>());
             else
-                MessageBox.Show(result.Message, "Clear logger curve", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Show(TcDialogs.ClearFailed(result.Message));
         }
         catch (Exception ex)
         {
-            _status.Text = "Clear failed: " + ex.Message;
-            MessageBox.Show(ex.Message, "Clear logger curve", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            SetMessage("Clear failed: " + ex.Message);
+            Show(TcDialogs.ClearFailed(ex.Message));
         }
         finally
         {
@@ -665,15 +838,9 @@ public sealed class TcPanel : UserControl
             throw new IOException("No Mini Logger was found. Plug it in by USB and try again.");
     }
 
-    private bool ConfirmUsbSafety() =>
-        MessageBox.Show(
-            "Switch the car off and unplug the logger's receiver lead.\n\n" +
-            "The car's BEC can back-feed the USB cable if both are connected.",
-            "Mini Logger USB safety",
-            MessageBoxButtons.OKCancel,
-            MessageBoxIcon.Warning,
-            MessageBoxDefaultButton.Button2) == DialogResult.OK;
+    private bool ConfirmUsbSafety() => Show(TcDialogs.UsbSafety) == "Continue";
 
+    // The whole status text, for the debug log only.
     private static string FormatStatus(TcLoggerStatus status)
     {
         string settings = string.Join(Environment.NewLine,
@@ -692,79 +859,84 @@ public sealed class TcPanel : UserControl
 
     private void ConfigureGrid()
     {
-        _points.Dock = DockStyle.Fill;
-        _points.BackgroundColor = Window;
-        _points.GridColor = Border;
-        _points.BorderStyle = BorderStyle.None;
-        _points.ForeColor = TextPrimary;
-        _points.DefaultCellStyle.BackColor = Input;
-        _points.DefaultCellStyle.ForeColor = TextPrimary;
-        _points.DefaultCellStyle.SelectionBackColor = Accent;
-        _points.ColumnHeadersDefaultCellStyle.BackColor = Card;
-        _points.ColumnHeadersDefaultCellStyle.ForeColor = TextPrimary;
-        _points.EnableHeadersVisualStyles = false;
-        _points.RowHeadersVisible = false;
-        _points.AllowUserToAddRows = false;
-        _points.AllowUserToDeleteRows = false;
-        _points.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        _points.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-        _points.MultiSelect = true;
-        _points.Columns.Add("TimeMs", "Time (ms)");
-        _points.Columns.Add("Rpm", "RPM");
-        _points.CellEndEdit += (_, _) => GridEdited();
+        _points.ItemsSource = _rows;
+        _points.SelectionMode = SelectionMode.Extended;
+        _points.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        _points.ItemTemplate = (DataTemplate)System.Windows.Markup.XamlReader.Parse(
+            "<DataTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation'>" +
+            "<Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>" +
+            "<TextBox Style='{DynamicResource FieldBox}' AutomationProperties.Name='Point time in ms' " +
+            "Text='{Binding TimeMs, UpdateSourceTrigger=PropertyChanged}'/>" +
+            "<TextBox Grid.Column='1' Margin='8,0,0,0' Style='{DynamicResource FieldBox}' AutomationProperties.Name='Point RPM' " +
+            "Text='{Binding Rpm, UpdateSourceTrigger=PropertyChanged}'/></Grid></DataTemplate>");
+        UiKit.Name(_points, "Curve points");
+        // Typing in a box updates the curve and the chart; clicking a box also picks its row.
+        _points.AddHandler(TextBoxBase.TextChangedEvent, new TextChangedEventHandler((_, _) =>
+            Dispatcher.BeginInvoke(new Action(GridEdited))));
+        _points.AddHandler(UIElement.GotKeyboardFocusEvent, new KeyboardFocusChangedEventHandler((_, e) =>
+        {
+            if (Keyboard.Modifiers != ModifierKeys.None || e.NewFocus is not DependencyObject focused) return;
+            for (DependencyObject? node = focused; node != null; node = System.Windows.Media.VisualTreeHelper.GetParent(node))
+                if (node is ListBoxItem item)
+                {
+                    if (!item.IsSelected) { _points.SelectedItems.Clear(); item.IsSelected = true; }
+                    break;
+                }
+        }));
         _points.SelectionChanged += (_, _) =>
         {
-            if (!_busy) _deletePoint.Enabled = _points.SelectedRows.Count > 0;
+            if (!_busy) _deletePoint.IsEnabled = _points.SelectedItems.Count > 0;
         };
     }
 
     private void ConfigureChart()
     {
-        _chart.Dock = DockStyle.Fill;
-        _chart.Plot.FigureBackground.Color = new ScottPlot.Color(0x13, 0x17, 0x1E);
-        _chart.Plot.DataBackground.Color = new ScottPlot.Color(0x0E, 0x12, 0x18);
+        _chart.IsTabStop = false;
+        UiKit.Name(_chart, "RPM chart with the TC curves");
+        StewMacChart.Apply(_chart.Plot);
         _chart.Plot.Axes.Bottom.Label.Text = "Time from curve start (s)";
         _chart.Plot.Axes.Left.Label.Text = "Motor RPM";
-        ApplyAxisStyle(_chart.Plot.Axes.Bottom);
-        ApplyAxisStyle(_chart.Plot.Axes.Left);
-        _chart.Plot.Grid.MajorLineColor = new ScottPlot.Color(0xFF, 0xFF, 0xFF, 18);
+        StyleChartLegend();
         // Left-drag pans time, like the Logs chart (the RPM scale stays locked). Double-click adds a
         // dot, so ScottPlot's own double-click (its benchmark overlay) is taken off.
         _chart.UserInputProcessor.LeftClickDragPan(enable: true, horizontal: true, vertical: false);
         _chart.UserInputProcessor.UserActionResponses.RemoveAll(response =>
             response is ScottPlot.Interactivity.UserActionResponses.DoubleClickBenchmark);
-        _chart.MouseDoubleClick += ChartDoubleClick;
-        _chart.Menu?.Clear();
+        try { _chart.Menu?.Clear(); } catch { }
         _chart.MouseDown += ChartMouseDown;
         _chart.MouseMove += ChartMouseMove;
         _chart.MouseUp += ChartMouseUp;
         _chart.MouseLeave += (_, _) =>
         {
-            if (_dragPointIndex < 0) _chart.Cursor = Cursors.Default;
+            if (_dragPointIndex < 0) _chart.Cursor = Cursors.Arrow;
             HideCursorLine();
         };
-        _chart.Controls.Add(_readout);
         FitAndLockRpm();
     }
 
-    private static void ApplyAxisStyle(ScottPlot.IAxis axis)
+    // The legend sits inside the plot, top right, clear of the axis labels.
+    private void StyleChartLegend()
     {
-        var color = new ScottPlot.Color(0x9A, 0xA3, 0xB2);
-        axis.Label.ForeColor = color;
-        axis.TickLabelStyle.ForeColor = color;
-        axis.MajorTickStyle.Color = color;
-        axis.MinorTickStyle.Color = color;
-        axis.FrameLineStyle.Color = color;
+        _chart.Plot.Legend.Alignment = ScottPlot.Alignment.UpperRight;
+    }
+
+    // ScottPlot 5 takes pixels, WPF mouse positions are device independent units.
+    private ScottPlot.Pixel ToPixel(System.Windows.Point position)
+    {
+        float scale = _chart.DisplayScale;
+        return new ScottPlot.Pixel(position.X * scale, position.Y * scale);
     }
 
     private void SetCurvePoints(IEnumerable<TcCurvePoint> points, bool fitView = false)
     {
         _updatingGrid = true;
-        _points.Rows.Clear();
+        _rows.Clear();
         foreach (TcCurvePoint point in points)
-            _points.Rows.Add(
-                point.TimeMs.ToString(CultureInfo.InvariantCulture),
-                point.Rpm.ToString(CultureInfo.InvariantCulture));
+            _rows.Add(new PointRow
+            {
+                TimeMs = point.TimeMs.ToString(CultureInfo.InvariantCulture),
+                Rpm = point.Rpm.ToString(CultureInfo.InvariantCulture),
+            });
         _updatingGrid = false;
         RedrawChart(fitView);
         UpdateEnabledState();
@@ -782,15 +954,12 @@ public sealed class TcPanel : UserControl
         out string error,
         bool allowEmpty = false)
     {
-        _points.EndEdit();
         curve = new List<TcCurvePoint>();
-        for (int index = 0; index < _points.Rows.Count; index++)
+        for (int index = 0; index < _rows.Count; index++)
         {
-            DataGridViewRow row = _points.Rows[index];
-            string timeText = Convert.ToString(row.Cells[0].Value, CultureInfo.InvariantCulture) ?? "";
-            string rpmText = Convert.ToString(row.Cells[1].Value, CultureInfo.InvariantCulture) ?? "";
-            if (!int.TryParse(timeText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int timeMs) ||
-                !int.TryParse(rpmText, NumberStyles.Integer, CultureInfo.InvariantCulture, out int rpm))
+            PointRow row = _rows[index];
+            if (!int.TryParse(row.TimeMs, NumberStyles.Integer, CultureInfo.InvariantCulture, out int timeMs) ||
+                !int.TryParse(row.Rpm, NumberStyles.Integer, CultureInfo.InvariantCulture, out int rpm))
             {
                 error = $"Row {index + 1} must contain a whole time in ms and a whole RPM.";
                 return false;
@@ -825,7 +994,7 @@ public sealed class TcPanel : UserControl
                 _rpmTrace.Select(sample => sample.TimeSeconds).ToArray(),
                 _rpmTrace.Select(sample => sample.Rpm).ToArray());
             raw.LegendText = "Run RPM";
-            raw.Color = new ScottPlot.Color(0xF2, 0x9E, 0x86);
+            raw.Color = RunColor;
             raw.MarkerSize = 0;
             raw.LineWidth = 1.5f;
         }
@@ -851,10 +1020,9 @@ public sealed class TcPanel : UserControl
             line.LineWidth = 2.5f;
             line.MarkerSize = 6;
         }
-        // The same dashed red cursor line as the Logs chart. It follows the mouse.
+        // The same dashed gold cursor line as the Logs chart. It follows the mouse.
         _cursorLine = _chart.Plot.Add.VerticalLine(0);
-        _cursorLine.LinePattern = ScottPlot.LinePattern.Dashed;
-        _cursorLine.Color = ScottPlot.Colors.Red;
+        StewMacChart.StyleCursor(_cursorLine);
         _cursorLine.IsVisible = false;
         _chart.Plot.Legend.IsVisible = _rpmTrace.Count > 0;
         if (fitView) FitAndLockRpm();
@@ -865,37 +1033,40 @@ public sealed class TcPanel : UserControl
     /// Moves the cursor line to the mouse and shows the box beside it, like the Logs chart:
     /// the time, the run's RPM and the TC curve's RPM there.
     /// </summary>
-    private void UpdateCursorLine(Point mouse)
+    private void UpdateCursorLine(System.Windows.Point mouse)
     {
         if (_cursorLine is null || _rpmTrace.Count == 0)
         {
             HideCursorLine();
             return;
         }
-        double time = _chart.Plot.GetCoordinates(new ScottPlot.Pixel(mouse.X, mouse.Y)).X;
+        double time = _chart.Plot.GetCoordinates(ToPixel(mouse)).X;
         _cursorLine.X = time;
         _cursorLine.IsVisible = true;
 
-        var lines = new List<LegacyCursorReadout.Line>();
+        var lines = new List<CursorReadout.Line>();
         if (RpmAt(_rpmTrace, time) is double runRpm)
-            lines.Add(new LegacyCursorReadout.Line("Run RPM", Color.FromArgb(0xF2, 0x9E, 0x86),
+            lines.Add(new CursorReadout.Line("Run RPM", Wpf(RunColor),
                 new[] { runRpm.ToString("N0", CultureInfo.InvariantCulture) }));
         TryReadCurve(out var editing, out _, allowEmpty: true);
         List<TcCurvePoint> hard = _editingSoft ? _otherCurve : editing;
         List<TcCurvePoint> soft = _editingSoft ? editing : _otherCurve;
         if (hard.Count > 0 && CurveRpmAt(hard, time) is double hardRpm)
-            lines.Add(new LegacyCursorReadout.Line("Hard curve", Color.FromArgb(HardColor.R, HardColor.G, HardColor.B),
+            lines.Add(new CursorReadout.Line("Hard curve", Wpf(HardColor),
                 new[] { hardRpm.ToString("N0", CultureInfo.InvariantCulture) }));
         if (soft.Count > 0 && CurveRpmAt(soft, time) is double softRpm)
-            lines.Add(new LegacyCursorReadout.Line("Soft curve", Color.FromArgb(SoftColor.R, SoftColor.G, SoftColor.B),
+            lines.Add(new CursorReadout.Line("Soft curve", Wpf(SoftColor),
                 new[] { softRpm.ToString("N0", CultureInfo.InvariantCulture) }));
-        _readout.ShowAt(mouse.X, mouse.Y, time, lines);
+        _readout.ShowAt(mouse.X, mouse.Y, _chartHost.ActualWidth, _chartHost.ActualHeight, time, lines);
         _chart.Refresh();
     }
 
+    private static System.Windows.Media.Color Wpf(ScottPlot.Color color) =>
+        System.Windows.Media.Color.FromArgb(color.A, color.R, color.G, color.B);
+
     private void HideCursorLine()
     {
-        _readout.Visible = false;
+        _readout.Hide();
         if (_cursorLine is null || !_cursorLine.IsVisible) return;
         _cursorLine.IsVisible = false;
         _chart.Refresh();
@@ -946,42 +1117,46 @@ public sealed class TcPanel : UserControl
         _chart.Plot.Axes.Rules.Add(_rpmLock);
     }
 
-    private void ChartMouseDown(object? sender, MouseEventArgs e)
+    private void ChartMouseDown(object sender, MouseButtonEventArgs e)
     {
-        if (_busy || !TryReadCurve(out var curve, out _, allowEmpty: true)) return;
-        int hit = HitTestCurve(curve, e.Location);
+        var position = e.GetPosition(_chart);
 
-        if (e.Button == MouseButtons.Right && hit >= 0)
+        // Double-click adds a dot to the curve being edited.
+        if (e.ChangedButton == MouseButton.Left && e.ClickCount == 2)
         {
-            TcCurveEditor.Delete(curve, hit);
-            SetCurvePoints(curve);
-            _status.Text = "Point deleted.";
+            AddDotAt(position);
             return;
         }
-        if (e.Button == MouseButtons.Right)
+
+        if (_busy || !TryReadCurve(out var curve, out _, allowEmpty: true)) return;
+        int hit = HitTestCurve(curve, position);
+
+        if (e.ChangedButton == MouseButton.Right && hit >= 0)
         {
-            ShowTrimMenu(e.Location);
+            _rightDownOnDot = true;
+            TcCurveEditor.Delete(curve, hit);
+            SetCurvePoints(curve);
+            SetMessage("Point deleted.");
             return;
         }
 
         // Left button: grabbing a dot moves it; anywhere else ScottPlot pans the chart.
-        if (e.Button != MouseButtons.Left || hit < 0) return;
+        if (e.ChangedButton != MouseButton.Left || hit < 0) return;
         _dragPointIndex = hit;
-        _chart.Capture = true;
+        _chart.CaptureMouse();
         _chart.Cursor = Cursors.SizeAll;
         _chart.UserInputProcessor.Disable(); // no panning while a dot is dragged
     }
 
-    /// <summary>Double-click adds a dot to the curve being edited.</summary>
-    private void ChartDoubleClick(object? sender, MouseEventArgs e)
+    private void AddDotAt(System.Windows.Point position)
     {
-        if (e.Button != MouseButtons.Left || _busy || !TryReadCurve(out var curve, out _, allowEmpty: true)) return;
-        if (HitTestCurve(curve, e.Location) >= 0) return;
+        if (_busy || !TryReadCurve(out var curve, out _, allowEmpty: true)) return;
+        if (HitTestCurve(curve, position) >= 0) return;
 
-        ScottPlot.Coordinates coordinates = _chart.Plot.GetCoordinates(new ScottPlot.Pixel(e.X, e.Y));
+        ScottPlot.Coordinates coordinates = _chart.Plot.GetCoordinates(ToPixel(position));
         if (coordinates.X < 0)
         {
-            _status.Text = "A point cannot be added before 0 ms.";
+            SetMessage("A point cannot be added before 0 ms.");
             return;
         }
 
@@ -994,54 +1169,62 @@ public sealed class TcPanel : UserControl
         }
         catch (OverflowException)
         {
-            _status.Text = "That chart position is outside the curve range.";
+            SetMessage("That chart position is outside the curve range.");
             return;
         }
 
         if (!TcCurveEditor.TryInsert(curve, timeMs, rpm, out string error))
         {
-            _status.Text = error;
+            SetMessage(error);
             return;
         }
         SetCurvePoints(curve);
-        _status.Text = string.Create(CultureInfo.InvariantCulture,
-            $"Point added at {timeMs} ms, {Math.Max(1, rpm)} RPM.");
+        SetMessage(string.Create(CultureInfo.InvariantCulture,
+            $"Point added at {timeMs} ms, {Math.Max(1, rpm)} RPM."));
     }
 
-    private void ChartMouseMove(object? sender, MouseEventArgs e)
+    private void ChartMouseMove(object sender, MouseEventArgs e)
     {
-        UpdateCursorLine(e.Location);
+        var position = e.GetPosition(_chart);
+        UpdateCursorLine(position);
         if (_dragPointIndex >= 0)
         {
             if (!TryReadCurve(out var curve, out _) || _dragPointIndex >= curve.Count) return;
-            ScottPlot.Coordinates coordinates = _chart.Plot.GetCoordinates(new ScottPlot.Pixel(e.X, e.Y));
+            ScottPlot.Coordinates coordinates = _chart.Plot.GetCoordinates(ToPixel(position));
             int timeMs = ToEditorInt(coordinates.X * 1000.0);
             int rpm = ToEditorInt(coordinates.Y);
             TcCurvePoint moved = TcCurveEditor.Move(curve, _dragPointIndex, timeMs, rpm);
             SetCurvePoints(curve);
-            _status.Text = string.Create(CultureInfo.InvariantCulture,
-                $"Point moved to {moved.TimeMs} ms, {moved.Rpm} RPM.");
+            SetMessage(string.Create(CultureInfo.InvariantCulture,
+                $"Point moved to {moved.TimeMs} ms, {moved.Rpm} RPM."));
             return;
         }
 
         if (_busy || !TryReadCurve(out var current, out _, allowEmpty: true))
         {
-            _chart.Cursor = Cursors.Default;
+            _chart.Cursor = Cursors.Arrow;
             return;
         }
-        _chart.Cursor = HitTestCurve(current, e.Location) >= 0 ? Cursors.Hand : Cursors.Default;
+        _chart.Cursor = HitTestCurve(current, position) >= 0 ? Cursors.Hand : Cursors.Arrow;
     }
 
-    private void ChartMouseUp(object? sender, MouseEventArgs e)
+    private void ChartMouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (e.Button != MouseButtons.Left || _dragPointIndex < 0) return;
+        if (e.ChangedButton == MouseButton.Right)
+        {
+            // A right-click on a dot deleted it; any other right-click opens the trim menu.
+            if (_rightDownOnDot) { _rightDownOnDot = false; return; }
+            ShowTrimMenu(e.GetPosition(_chart));
+            return;
+        }
+        if (e.ChangedButton != MouseButton.Left || _dragPointIndex < 0) return;
         _dragPointIndex = -1;
-        _chart.Capture = false;
-        _chart.Cursor = Cursors.Default;
+        _chart.ReleaseMouseCapture();
+        _chart.Cursor = Cursors.Arrow;
         _chart.UserInputProcessor.Enable();
     }
 
-    private int HitTestCurve(IReadOnlyList<TcCurvePoint> curve, Point mouse)
+    private int HitTestCurve(IReadOnlyList<TcCurvePoint> curve, System.Windows.Point mouse)
     {
         var pixels = new TcEditorPixel[curve.Count];
         for (int i = 0; i < curve.Count; i++)
@@ -1050,7 +1233,8 @@ public sealed class TcPanel : UserControl
                 new ScottPlot.Coordinates(curve[i].TimeMs / 1000.0, curve[i].Rpm));
             pixels[i] = new TcEditorPixel(pixel.X, pixel.Y);
         }
-        return TcCurveEditor.HitTest(pixels, new TcEditorPixel(mouse.X, mouse.Y), PointHitRadiusPixels);
+        ScottPlot.Pixel mousePixel = ToPixel(mouse);
+        return TcCurveEditor.HitTest(pixels, new TcEditorPixel(mousePixel.X, mousePixel.Y), PointHitRadiusPixels);
     }
 
     private static int ToEditorInt(double value)
@@ -1064,34 +1248,35 @@ public sealed class TcPanel : UserControl
 
     private void AddPoint()
     {
-        if (_points.Rows.Count >= TcCurveBuilder.MaximumPoints) return;
+        if (_rows.Count >= TcCurveBuilder.MaximumPoints) return;
         int time = 0;
         int rpm = 1;
-        if (_points.Rows.Count > 0)
+        if (_rows.Count > 0)
         {
-            int.TryParse(Convert.ToString(_points.Rows[^1].Cells[0].Value, CultureInfo.InvariantCulture),
-                NumberStyles.Integer, CultureInfo.InvariantCulture, out time);
-            int.TryParse(Convert.ToString(_points.Rows[^1].Cells[1].Value, CultureInfo.InvariantCulture),
-                NumberStyles.Integer, CultureInfo.InvariantCulture, out rpm);
+            int.TryParse(_rows[^1].TimeMs, NumberStyles.Integer, CultureInfo.InvariantCulture, out time);
+            int.TryParse(_rows[^1].Rpm, NumberStyles.Integer, CultureInfo.InvariantCulture, out rpm);
             time += 10;
             rpm = Math.Max(1, rpm);
         }
-        _points.Rows.Add(time.ToString(CultureInfo.InvariantCulture), rpm.ToString(CultureInfo.InvariantCulture));
+        _rows.Add(new PointRow
+        {
+            TimeMs = time.ToString(CultureInfo.InvariantCulture),
+            Rpm = rpm.ToString(CultureInfo.InvariantCulture),
+        });
         GridEdited();
     }
 
     private void DeletePoints()
     {
-        foreach (DataGridViewRow row in _points.SelectedRows.Cast<DataGridViewRow>()
-                     .OrderByDescending(row => row.Index))
-            _points.Rows.RemoveAt(row.Index);
+        foreach (PointRow row in _points.SelectedItems.OfType<PointRow>().ToList())
+            _rows.Remove(row);
         GridEdited();
     }
 
     private void SetBusy(bool busy, string? message = null)
     {
         _busy = busy;
-        if (message is not null) _status.Text = message;
+        if (message is not null) SetMessage(message);
         UpdateEnabledState();
     }
 
@@ -1100,22 +1285,25 @@ public sealed class TcPanel : UserControl
         bool inputsValid = _source.SelectedItem is TcSourceRun &&
                            TryPositiveOrZero(_margin.Text, out _) &&
                            TryPositive(_curveEnd.Text, out _);
-        _makeCurve.Enabled = !_busy && inputsValid;
-        _readLogger.Enabled = !_busy;
-        _sendLogger.Enabled = !_busy && (_editingSoft
+        _makeCurve.IsEnabled = !_busy && inputsValid;
+        _makeCurve.ToolTip = _makeCurve.IsEnabled ? "Build the curve from the log" : "Load a log, then enter a margin and a curve end";
+        _readLogger.IsEnabled = !_busy;
+        bool canSend = !_busy && (_editingSoft
             ? _otherCurve.Count > 0 && TryReadCurve(out _, out _, allowEmpty: true)
             : TryReadCurve(out _, out _));
-        _curveKind.Enabled = !_busy;
-        _clearLogger.Enabled = !_busy;
-        _fitChart.Enabled = !_busy;
-        _addPoint.Enabled = !_busy && _points.Rows.Count < TcCurveBuilder.MaximumPoints;
-        _deletePoint.Enabled = !_busy && _points.SelectedRows.Count > 0;
-        _source.Enabled = !_busy;
-        _loadLog.Enabled = !_busy;
-        _margin.Enabled = !_busy;
-        _marginUnit.Enabled = !_busy;
-        _curveEnd.Enabled = !_busy;
-        _points.ReadOnly = _busy;
+        _sendLogger.IsEnabled = canSend;
+        _sendLogger.ToolTip = canSend ? "Send the hard and soft curves to the logger" : "Make or fix the curve first";
+        _curveKind.IsEnabled = !_busy;
+        _clearLogger.IsEnabled = !_busy;
+        _fitChart.IsEnabled = !_busy;
+        _addPoint.IsEnabled = !_busy && _rows.Count < TcCurveBuilder.MaximumPoints;
+        _deletePoint.IsEnabled = !_busy && _points.SelectedItems.Count > 0;
+        _source.IsEnabled = !_busy;
+        _loadLog.IsEnabled = !_busy;
+        _margin.IsEnabled = !_busy;
+        _marginUnit.IsEnabled = !_busy;
+        _curveEnd.IsEnabled = !_busy;
+        _points.IsEnabled = !_busy;
     }
 
     private static bool TryPositive(string text, out double value) =>
@@ -1125,40 +1313,4 @@ public sealed class TcPanel : UserControl
     private static bool TryPositiveOrZero(string text, out double value) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) &&
         double.IsFinite(value) && value >= 0;
-
-    private static Control Field(string label, Control input, int width)
-    {
-        var panel = new Panel { Width = width, Height = 54, Margin = new Padding(4, 0, 6, 0) };
-        var caption = new Label
-        {
-            Text = label,
-            Dock = DockStyle.Top,
-            Height = 19,
-            ForeColor = TextSecond
-        };
-        input.Dock = DockStyle.Bottom;
-        input.Height = 28;
-        input.BackColor = Input;
-        input.ForeColor = TextPrimary;
-        panel.Controls.Add(input);
-        panel.Controls.Add(caption);
-        return panel;
-    }
-
-    private static Button MakeButton(string text, bool accent, int width)
-    {
-        var button = new Button
-        {
-            Text = text,
-            Width = width,
-            Height = 30,
-            FlatStyle = FlatStyle.Flat,
-            BackColor = accent ? Accent : Input,
-            ForeColor = TextPrimary,
-            Margin = new Padding(4),
-            UseVisualStyleBackColor = false
-        };
-        button.FlatAppearance.BorderColor = accent ? Accent : Border;
-        return button;
-    }
 }
