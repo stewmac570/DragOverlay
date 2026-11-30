@@ -3,6 +3,7 @@ using CastleOverlayV2.Controls;
 using CastleOverlayV2.Models;
 using CastleOverlayV2.Plot;
 using CastleOverlayV2.Services;
+using CastleOverlayV2.Views;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -22,7 +23,7 @@ namespace CastleOverlayV2
         private readonly IMainView _view;
         private readonly ConfigService _config;
         private readonly PlotManager _plot;
-        private readonly ChannelDrawer _drawer;
+        private readonly ChannelList _drawer;
         private readonly TunePanel _tunePanel;
         private readonly Func<IMiniLoggerUsbClient> _miniLoggerUsbFactory;
         private readonly Func<ICastleLinkClient> _castleLinkFactory;
@@ -62,7 +63,7 @@ namespace CastleOverlayV2
             IMainView view,
             ConfigService config,
             PlotManager plot,
-            ChannelDrawer drawer,
+            ChannelList drawer,
             TunePanel tunePanel,
             Func<IMiniLoggerUsbClient>? miniLoggerUsbFactory = null,
             Func<ICastleLinkClient>? castleLinkFactory = null)
@@ -631,7 +632,6 @@ namespace CastleOverlayV2
             foreach (RunData run in _runs.Values) TcCurveChannels.Apply(run);
             var states = _drawer.GetChannelStates();
             var saved = _config.Config.ChannelVisibility;
-            bool added = false;
             var loadedChannels = MiniLoggerLoader.Channels.Where(channel =>
                 _runs.Values.Any(run => run.IsMiniLogger && run.Data.ContainsKey(channel)));
             foreach (var ch in loadedChannels)
@@ -643,38 +643,23 @@ namespace CastleOverlayV2
                     : ch != MiniLoggerLoader.WheelRevsChannel &&
                       (BigLoggerChannels.Find(ch)?.VisibleByDefault ?? true);
                 _drawer.AddChannel(ch, visible);
-                added = true;
-            }
-            if (added)
-            {
-                _drawer.PerformLayout();
-                _drawer.Refresh();
             }
         }
 
         private void EnsureRaceBoxChannelsInToggleBar()
         {
-            bool added = false;
             var states = _drawer.GetChannelStates();
             if (!states.ContainsKey("RaceBox Speed"))
             {
                 _drawer.AddChannel("RaceBox Speed", true);
-                added = true;
             }
             if (!states.ContainsKey("RaceBox Distance"))
             {
                 _drawer.AddChannel("RaceBox Distance", true);
-                added = true;
             }
             if (!states.ContainsKey("RaceBox G-Force X"))
             {
                 _drawer.AddChannel("RaceBox G-Force X", true);
-                added = true;
-            }
-            if (added)
-            {
-                _drawer.PerformLayout();
-                _drawer.Refresh();
             }
         }
 

@@ -1,38 +1,40 @@
 <UserControl x:Class="CastleOverlayV2.Views.LogsPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:wfi="clr-namespace:System.Windows.Forms.Integration;assembly=WindowsFormsIntegration"
+             xmlns:v="clr-namespace:CastleOverlayV2.Views"
              Focusable="False">
-  <!-- Logs page. Owned by the Logs phase. Today: the run strip, the channel list and the
-       alignment bar are the old WinForms controls in hosts; the chart is native WPF. -->
-  <Grid Margin="16,8,16,8">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto"/>
-      <RowDefinition Height="*"/>
-    </Grid.RowDefinitions>
+  <!-- Logs page: run strip, alignment bar (only while armed), channel list + chart, status strip. -->
+  <DockPanel LastChildFill="True">
 
-    <wfi:WindowsFormsHost x:Name="RunStripHost" Grid.Row="0" Margin="0,0,0,8"
-                          HorizontalAlignment="Stretch" VerticalAlignment="Top"/>
+    <!-- Status strip: what is loaded on the left, Ready on the right. -->
+    <Border DockPanel.Dock="Bottom" Style="{DynamicResource FooterStrip}" Padding="16,6">
+      <DockPanel LastChildFill="True">
+        <TextBlock DockPanel.Dock="Right" Style="{DynamicResource StatusText}" Text="Ready"/>
+        <StackPanel Orientation="Horizontal">
+          <Ellipse Width="8" Height="8" Fill="{DynamicResource GreenBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+          <TextBlock x:Name="StatusLeft" Style="{DynamicResource StatusStrong}" Text="No logs loaded"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
 
-    <Grid Grid.Row="1">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-      </Grid.ColumnDefinitions>
+    <Grid Margin="16,8,16,8">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
 
-      <wfi:WindowsFormsHost x:Name="DrawerHost" Grid.Column="0" Margin="0,0,8,0"
-                            HorizontalAlignment="Left" VerticalAlignment="Stretch"/>
+      <v:RunStrip x:Name="RunStripView" Grid.Row="0" Margin="0,0,0,8"/>
+      <v:AlignmentBar x:Name="AlignmentBarView" Grid.Row="1" Margin="0,0,0,8"/>
 
-      <Grid Grid.Column="1">
-        <Grid.RowDefinitions>
-          <RowDefinition Height="Auto"/>
-          <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
-        <wfi:WindowsFormsHost x:Name="AlignmentHost" Grid.Row="0" Margin="0,0,0,8"
-                              HorizontalAlignment="Stretch" VerticalAlignment="Top"
-                              Visibility="Collapsed"/>
-        <Border x:Name="ChartCard" Grid.Row="1" Style="{DynamicResource DoChartCard}" ClipToBounds="True"/>
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <ContentControl x:Name="ListHost" Grid.Column="0" Margin="0,0,8,0" Focusable="False"/>
+        <Border x:Name="ChartCard" Grid.Column="1" Style="{DynamicResource DoChartCard}" ClipToBounds="True"/>
       </Grid>
     </Grid>
-  </Grid>
+  </DockPanel>
 </UserControl>

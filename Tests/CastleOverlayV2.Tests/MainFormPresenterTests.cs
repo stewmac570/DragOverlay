@@ -2,6 +2,7 @@ using CastleOverlayV2;
 using CastleOverlayV2.Controls;
 using CastleOverlayV2.Plot;
 using CastleOverlayV2.Services;
+using CastleOverlayV2.Views;
 using ScottPlot.WPF;
 using System.Windows.Threading;
 
@@ -39,7 +40,7 @@ public sealed class MainFormPresenterTests
     public void Presenter_can_be_constructed_against_a_fake_view() => RunWithMessageLoop(() =>
     {
         // Construction exercises the ctor's event-subscriptions on every
-        // collaborator. The ChannelDrawer + TunePanel + PlotManager need
+        // collaborator. The ChannelList + TunePanel + PlotManager need
         // real WinForms instances; the test project targets net8.0-windows
         // so this is supported.
         var view = new FakeMainView();
@@ -48,7 +49,7 @@ public sealed class MainFormPresenterTests
         try
         {
             var plot = new PlotManager(formsPlot);
-            var drawer = new ChannelDrawer(
+            var drawer = new ChannelList(
                 new List<string> { "RPM", "Throttle %" },
                 new Dictionary<string, bool> { ["RPM"] = true, ["Throttle %"] = true });
             var tune = new TunePanel();
@@ -74,7 +75,7 @@ public sealed class MainFormPresenterTests
         try
         {
             var plot = new PlotManager(formsPlot);
-            var drawer = new ChannelDrawer(
+            var drawer = new ChannelList(
                 new List<string> { "RPM" },
                 new Dictionary<string, bool> { ["RPM"] = true });
             var tune = new TunePanel();
@@ -196,7 +197,7 @@ public sealed class MainFormPresenterTests
         // The presenter saves its config, so this must never be the user's real settings file.
         var config = new ConfigService(Path.Combine(Path.GetTempPath(), $"castle-link-config-{Guid.NewGuid():N}"));
         config.Config.CastleLogDirectory = castleFolder;
-        var drawer = new ChannelDrawer(
+        var drawer = new ChannelList(
             new List<string> { "RPM" },
             new Dictionary<string, bool> { ["RPM"] = true });
         return new MainFormPresenter(view, config, new PlotManager(formsPlot), drawer, new TunePanel(),

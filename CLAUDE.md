@@ -87,9 +87,8 @@ The Castle CSV header sets `CsvConfiguration(CultureInfo.InvariantCulture)`, but
 src/CastleOverlayV2/
 ├─ Program.cs, MainForm.cs(/.Designer.cs/.resx)
 ├─ MainFormPresenter.cs, IMainView.cs
-├─ Controls/   TopBar (Logs/Tune tabs + actions), RunStrip, ChannelDrawer (left channel list),
-│              AlignmentBar, TunePanel (Tune page: side-by-side tune comparison), TuneCurvePreview,
-│              ChartStack (stacked chart panes with draggable dividers), CursorReadout
+├─ Views/      LogsPage (RunStrip, AlignmentBar, ChannelList, status strip), TunePage, TcPage
+├─ Controls/   TunePanel, TuneCurvePreview, TcPanel (still WinForms), ChartStack, CursorReadout
 ├─ Models/     RunData, DataPoint, Config, RaceBoxData, RaceBoxPoint
 ├─ Services/   CsvLoader, RaceBoxLoader, ConfigService, Logger, ThrottlePercent
 ├─ Plot/       PlotManager (coordinator: shared state, hover, cursor box, alignment, trim menu),

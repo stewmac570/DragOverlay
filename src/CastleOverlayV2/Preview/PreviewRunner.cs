@@ -67,6 +67,7 @@ namespace CastleOverlayV2.Preview
                             window.Close();
                         }
                     }
+                    report.AddRange(LogsStates.Run(settingsFolder, mode, folder));
                 }
             }
             catch (Exception ex)
@@ -80,7 +81,7 @@ namespace CastleOverlayV2.Preview
 
             File.WriteAllLines(Path.Combine(folder, "layout-check.txt"),
                 report.Count == 0
-                    ? new[] { "No control or text is cut off at full size, laptop size or smallest size, every window fits the 14 inch laptop screen, every control shows a focus border, and every control has a name for screen readers, in light and dark. Covered: the main window on the Logs, Tune and TC tabs." }
+                    ? new[] { "No control or text is cut off at full size, laptop size or smallest size, every window fits the 14 inch laptop screen, every control shows a focus border, and every control has a name for screen readers, in light and dark. Covered: the main window on the Logs, Tune and TC tabs, and the Logs page empty, with three runs, with the channel list collapsed, with three panes, with a run armed for alignment, and with Castle, GPS and data log runs together." }
                     : report.ToArray());
             app.Shutdown();
             return report.Count == 0 ? 0 : 1;
@@ -178,7 +179,7 @@ namespace CastleOverlayV2.Preview
             plot.PlotRuns(runs);
         }
 
-        private static RunData MakeRun(int slot)
+        internal static RunData MakeRun(int slot)
         {
             var run = new RunData { FileName = $"Run {slot}.csv" };
             double lag = slot == 1 ? 0 : 0.04;

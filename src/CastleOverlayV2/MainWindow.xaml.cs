@@ -26,7 +26,7 @@ namespace CastleOverlayV2
     {
         private readonly ConfigService _configService;
         private readonly PlotManager _plotManager;
-        private readonly ChannelDrawer _channelDrawer;
+        private readonly ChannelList _channelDrawer;
         private readonly RunStrip _runStrip;
         private readonly AlignmentBar _alignmentBar;
         private readonly TunePanel _tunePanel;
@@ -81,7 +81,7 @@ namespace CastleOverlayV2
             _configService.Config.ChannelVisibility = initialStates;
             _plotManager.SetInitialChannelVisibility(initialStates);
 
-            _channelDrawer = new ChannelDrawer(channelNames, initialStates);
+            _channelDrawer = new ChannelList(channelNames, initialStates);
             _tunePanel = new TunePanel();
             _tcPanel = new TcPanel(_configService);
 
@@ -96,7 +96,7 @@ namespace CastleOverlayV2
 
             _plotManager.ResetEmptyPlot();
 
-            _runStrip = new RunStrip();
+            _runStrip = _logsPage.RunStrip;
             _runStrip.LoadRequested += slot =>
             {
                 if (RunSlots.IsCastle(slot)) _ = _presenter!.LoadCastleRunAsync(slot);
@@ -107,14 +107,14 @@ namespace CastleOverlayV2
             _runStrip.DeleteRequested += slot => _presenter!.DeleteRun(slot);
             _runStrip.ArmRequested += slot => _presenter!.ToggleAlignmentArm(slot);
 
-            _alignmentBar = new AlignmentBar();
+            _alignmentBar = _logsPage.AlignmentBar;
             _alignmentBar.AutoRequested += () => _presenter!.AutoAlignArmedRun();
             _alignmentBar.FineNudgeRequested += direction => _presenter!.NudgeArmedRun(direction, coarse: false);
             _alignmentBar.CoarseNudgeRequested += direction => _presenter!.NudgeArmedRun(direction, coarse: true);
             _alignmentBar.ResetRequested += () => _presenter!.ResetArmedRun();
             _alignmentBar.CloseRequested += () => _presenter!.DisarmAlignment();
 
-            _logsPage.Attach(_runStrip, _channelDrawer, _alignmentBar, _plotManager.ChartHost);
+            _logsPage.Attach(_channelDrawer, _plotManager.ChartHost);
             _tunePage.Attach(_tunePanel);
             _tcPage.Attach(_tcPanel);
             LogsHost.Content = _logsPage;
@@ -136,6 +136,7 @@ namespace CastleOverlayV2
 
         // Preview and tests reach the parts through these.
         internal PlotManager PlotManager => _plotManager;
+        internal ChannelList ChannelList => _channelDrawer;
         internal MainFormPresenter Presenter => _presenter;
         internal RunStrip RunStrip => _runStrip;
 
@@ -285,10 +286,12 @@ namespace CastleOverlayV2
             int castle = _loadedSlots.Count(RunSlots.IsCastle);
             int gps = _loadedSlots.Count(RunSlots.IsGps);
             int data = _loadedSlots.Count(RunSlots.IsDataLog);
-            Header.Identity = BrandHeader.JoinIdentity(
+            string summary = BrandHeader.JoinIdentity(
                 castle > 0 ? $"{castle} Castle {(castle == 1 ? "run" : "runs")}" : "",
                 gps > 0 ? $"{gps} GPS {(gps == 1 ? "run" : "runs")}" : "",
                 data > 0 ? $"{data} data {(data == 1 ? "log" : "logs")}" : "");
+            Header.Identity = summary;
+            _logsPage.SetStatus(summary);
         }
 
         // =====================================================================
@@ -480,7 +483,6 @@ namespace CastleOverlayV2
 
         public void ShowAlignmentUI(string fileName, double offsetMs)
         {
-            _logsPage.SetAlignmentBarVisible(true);
             _alignmentBar.ShowFor(fileName, offsetMs);
         }
 
@@ -489,7 +491,6 @@ namespace CastleOverlayV2
         public void HideAlignmentUI()
         {
             _alignmentBar.HideBar();
-            _logsPage.SetAlignmentBarVisible(false);
         }
 
         // The Drag/Speed toggle is gone from the screen: the presenter stays in drag mode.

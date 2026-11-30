@@ -1,0 +1,11 @@
+<UserControl x:Class="CastleOverlayV2.Views.RunStrip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="False">
+  <!-- One chip per slot: Castle 1-3, GPS 1-3, data log 1-3. Wraps onto more rows when the window is
+       narrow, so a file name is never cut off. -->
+  <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource DividerBrush}"
+          BorderThickness="1" CornerRadius="6" Padding="8,4">
+    <WrapPanel x:Name="Chips" Orientation="Horizontal"/>
+  </Border>
+</UserControl>
