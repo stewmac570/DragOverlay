@@ -24,3 +24,15 @@ Tests/castle-link-captures/
 
 # Test run output
 TestResults/
+
+# Built installers
+installer-out/
+
+# Local only: race logs, tunes and reference pictures kept off this public repo
+Tests/Origonal logs/
+Tests/Trrimed logs/
+Tests/tune settnigs/Yeti tune from SM.dat
+Tests/tune settnigs/boost by rpm.dat
+Tests/tune settnigs/boost by throttle .dat
+/Docs/*.jpg
+/Docs/Screenshot *.png
